@@ -1,0 +1,1658 @@
+{
+  "source": {
+    "archive": "9087(2).zip",
+    "advice": {
+      "path": "9087/frontend/src/api/aiSuggestion.ts",
+      "sanitizedSha256": "88d5fdd0acd39be63cbf41d80dc8db26b0462ad7647ecc57680e22bcbe215f41"
+    },
+    "prediction": {
+      "path": "9087/workers/src/routes/predictions.ts",
+      "functionSha256": "6b7646f609e83e374e3a1a1f843f1b621158efe7e152b64106cd74288c89797d"
+    }
+  },
+  "ai": {
+    "suggestion/success": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 儿童青少年\n**综合评分**: 70分 (需关注)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n### 测量数据:\n- 肩部倾斜角度: 1.3°\n- 骨盆倾斜角度: 0.0°\n- 头部倾斜角度: 0°\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": "固定文字\n第二行"
+    },
+    "suggestion/empty": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 儿童青少年\n**综合评分**: 70分 (需关注)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n### 测量数据:\n- 肩部倾斜角度: 1.3°\n- 骨盆倾斜角度: 0.0°\n- 头部倾斜角度: 0°\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": ""
+    },
+    "suggestion/missing": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 儿童青少年\n**综合评分**: 70分 (需关注)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n### 测量数据:\n- 肩部倾斜角度: 1.3°\n- 骨盆倾斜角度: 0.0°\n- 头部倾斜角度: 0°\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": "您的体态存在一些需要关注的问题，但整体状况尚可。\n\n针对高低肩：每天做肩部拉伸运动，双手交叉向上伸展，保持15秒，重复5次。\n\n针对头部问题：减少低头看手机的时间，每隔30分钟做颈部放松运动。\n\n日常注意：保持正确的坐姿和站姿，书包双肩背负，避免长时间保持同一姿势。"
+    },
+    "suggestion/http-score85": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 儿童青少年\n**综合评分**: 85分 (良好)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n### 测量数据:\n- 肩部倾斜角度: 1.3°\n- 骨盆倾斜角度: 0.0°\n- 头部倾斜角度: 0°\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": "您的体态状况良好！继续保持良好的站姿和坐姿习惯。\n\n建议每天进行适量的体育锻炼，如游泳、跑步等，有助于维持良好体态。\n\n日常注意：保持正确的坐姿和站姿，书包双肩背负，避免长时间保持同一姿势。"
+    },
+    "suggestion/http-score70": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 儿童青少年\n**综合评分**: 70分 (需关注)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n### 测量数据:\n- 肩部倾斜角度: 1.3°\n- 骨盆倾斜角度: 0.0°\n- 头部倾斜角度: 0°\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": "您的体态存在一些需要关注的问题，但整体状况尚可。\n\n针对高低肩：每天做肩部拉伸运动，双手交叉向上伸展，保持15秒，重复5次。\n\n针对头部问题：减少低头看手机的时间，每隔30分钟做颈部放松运动。\n\n日常注意：保持正确的坐姿和站姿，书包双肩背负，避免长时间保持同一姿势。"
+    },
+    "suggestion/http-score69": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 儿童青少年\n**综合评分**: 69分 (建议就医)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n### 测量数据:\n- 肩部倾斜角度: 1.3°\n- 骨盆倾斜角度: 0.0°\n- 头部倾斜角度: 0°\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": "检测发现您的体态存在较明显的问题，建议引起重视。\n\n建议尽快到医院骨科或康复科进行专业检查，排除脊柱侧弯等问题。\n\n在专业指导下进行针对性的矫正训练。\n\n日常注意：保持正确的坐姿和站姿，书包双肩背负，避免长时间保持同一姿势。"
+    },
+    "suggestion/json-error": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 儿童青少年\n**综合评分**: 70分 (需关注)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n### 测量数据:\n- 肩部倾斜角度: 1.3°\n- 骨盆倾斜角度: 0.0°\n- 头部倾斜角度: 0°\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": "您的体态存在一些需要关注的问题，但整体状况尚可。\n\n针对高低肩：每天做肩部拉伸运动，双手交叉向上伸展，保持15秒，重复5次。\n\n针对头部问题：减少低头看手机的时间，每隔30分钟做颈部放松运动。\n\n日常注意：保持正确的坐姿和站姿，书包双肩背负，避免长时间保持同一姿势。"
+    },
+    "suggestion/network": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 儿童青少年\n**综合评分**: 70分 (需关注)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n### 测量数据:\n- 肩部倾斜角度: 1.3°\n- 骨盆倾斜角度: 0.0°\n- 头部倾斜角度: 0°\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": "您的体态存在一些需要关注的问题，但整体状况尚可。\n\n针对高低肩：每天做肩部拉伸运动，双手交叉向上伸展，保持15秒，重复5次。\n\n针对头部问题：减少低头看手机的时间，每隔30分钟做颈部放松运动。\n\n日常注意：保持正确的坐姿和站姿，书包双肩背负，避免长时间保持同一姿势。"
+    },
+    "suggestion/opt-in-context": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态健康顾问，擅长脊柱健康和体态矫正指导。\n请根据AI体态检测结果，为用户提供专业、具体、可操作的健康建议。\n要求：\n1. 语言通俗易懂，适合家长和青少年阅读\n2. 建议要具体可执行，包含具体的动作或方法\n3. 如有严重问题，建议就医检查\n4. 保持积极正面的语气\n5. 回复控制在300字以内"
+              },
+              {
+                "role": "user",
+                "content": "## 体态检测结果\n\n**检测对象**: 12岁女孩\n**综合评分**: 70分 (需关注)\n\n### 检测项目详情:\n- **高低肩**: 轻微异常 - 固定肩部样本\n- **头部前倾**: 轻微异常 - 固定头部样本\n- **其他示例**: 明显异常 - 固定异常样本\n- **正常示例**: 正常 - 固定正常样本\n\n请根据以上检测结果，提供：\n1. 对当前体态状况的简要评价\n2. 针对异常项目的具体改善建议（包含具体动作）\n3. 日常生活中的注意事项\n4. 是否需要进一步检查的建议"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 500
+          }
+        }
+      ],
+      "output": "固定文字"
+    },
+    "plan/success": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: 骨盆倾斜/骨盆前倾、高低肩/肩膀不平、颈部前倾/头部前伸、脊柱弯曲/驼背、未知项目\n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {
+        "title": "固定响应标题",
+        "summary": "用于解析回归",
+        "exercises": [],
+        "dailyRoutine": "固定训练说明",
+        "precautions": [
+          "固定注意事项"
+        ]
+      }
+    },
+    "plan/fenced": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: 颈部前倾/头部前伸\n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {
+        "title": "固定响应标题",
+        "summary": "用于解析回归",
+        "exercises": [],
+        "dailyRoutine": "固定训练说明",
+        "precautions": [
+          "固定注意事项"
+        ]
+      }
+    },
+    "plan/bad-json": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: 骨盆倾斜/骨盆前倾、高低肩/肩膀不平、颈部前倾/头部前伸、脊柱弯曲/驼背、未知项目\n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {
+        "title": "个性化体态矫正训练",
+        "summary": "根据您的检测结果定制的矫正训练计划",
+        "exercises": [
+          {
+            "name": "颈部后缩训练",
+            "duration": "10次×3组",
+            "description": "改善头部前倾，强化颈部深层肌肉",
+            "steps": [
+              "坐直或站立，目视前方",
+              "保持下巴水平，将头部向后平移（像做\"双下巴\"的动作）",
+              "保持3秒，然后放松",
+              "重复10次为一组"
+            ],
+            "tips": "动作要缓慢，不要仰头或低头",
+            "targetArea": "颈部"
+          },
+          {
+            "name": "颈部拉伸",
+            "duration": "每侧30秒×2组",
+            "description": "放松颈部紧张肌肉",
+            "steps": [
+              "坐直，右手放在头部左侧",
+              "轻轻将头部向右侧拉伸",
+              "感受左侧颈部的拉伸感",
+              "保持30秒，换另一侧"
+            ],
+            "tips": "拉伸时保持呼吸，不要用力过猛",
+            "targetArea": "颈部"
+          },
+          {
+            "name": "肩胛骨内收训练",
+            "duration": "15次×3组",
+            "description": "改善高低肩，强化肩胛骨周围肌肉",
+            "steps": [
+              "站立，双臂自然下垂",
+              "将两侧肩胛骨向中间夹紧",
+              "保持5秒，然后放松",
+              "重复15次为一组"
+            ],
+            "tips": "想象用肩胛骨夹住一支笔",
+            "targetArea": "肩部"
+          },
+          {
+            "name": "墙壁天使",
+            "duration": "10次×3组",
+            "description": "改善圆肩，打开胸腔",
+            "steps": [
+              "背靠墙站立，后脑勺、肩胛骨、臀部贴墙",
+              "双臂贴墙，呈\"投降\"姿势",
+              "保持手臂贴墙，向上滑动至头顶",
+              "再缓慢滑回起始位置"
+            ],
+            "tips": "全程保持手臂贴墙，动作要慢",
+            "targetArea": "肩部"
+          },
+          {
+            "name": "猫牛式",
+            "duration": "10次×3组",
+            "description": "增加脊柱灵活性，改善驼背",
+            "steps": [
+              "四肢着地，手在肩膀正下方，膝盖在髋部正下方",
+              "吸气时，腹部下沉，抬头挺胸（牛式）",
+              "呼气时，背部拱起，低头收腹（猫式）",
+              "缓慢交替进行"
+            ],
+            "tips": "配合呼吸，动作要流畅",
+            "targetArea": "脊柱"
+          },
+          {
+            "name": "俯卧背伸",
+            "duration": "10次×3组",
+            "description": "强化背部肌肉，改善驼背",
+            "steps": [
+              "俯卧在垫子上，双手放在身体两侧",
+              "收紧臀部和背部肌肉",
+              "缓慢抬起上半身，保持3秒",
+              "缓慢放下，重复"
+            ],
+            "tips": "不要用手撑地，靠背部力量抬起",
+            "targetArea": "背部"
+          },
+          {
+            "name": "骨盆后倾训练",
+            "duration": "15次×3组",
+            "description": "改善骨盆前倾，强化腹部核心",
+            "steps": [
+              "仰卧，双膝弯曲，双脚平放地面",
+              "收紧腹部，将腰部压向地面",
+              "感受骨盆向后倾斜",
+              "保持5秒，放松，重复"
+            ],
+            "tips": "想象用肚脐去贴近脊柱",
+            "targetArea": "骨盆"
+          },
+          {
+            "name": "髂腰肌拉伸",
+            "duration": "每侧30秒×2组",
+            "description": "放松髂腰肌，改善骨盆前倾",
+            "steps": [
+              "单膝跪地，另一腿向前成弓步",
+              "保持上身直立，骨盆向前推",
+              "感受后腿髋部前侧的拉伸",
+              "保持30秒，换另一侧"
+            ],
+            "tips": "保持上身直立，不要前倾",
+            "targetArea": "髋部"
+          }
+        ],
+        "dailyRoutine": "建议每天早晚各进行一次训练，每次约15-20分钟",
+        "precautions": [
+          "训练前先做5分钟热身活动",
+          "动作要缓慢、控制，不要追求速度",
+          "如有疼痛感，立即停止并咨询医生",
+          "坚持训练，一般4-6周可见明显改善"
+        ]
+      }
+    },
+    "plan/empty": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: \n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {
+        "title": "个性化体态矫正训练",
+        "summary": "根据您的检测结果定制的矫正训练计划",
+        "exercises": [
+          {
+            "name": "靠墙站立",
+            "duration": "2分钟×3组",
+            "description": "培养正确站姿意识",
+            "steps": [
+              "背靠墙站立",
+              "后脑勺、肩胛骨、臀部、小腿、脚跟贴墙",
+              "收紧腹部，保持自然呼吸",
+              "保持2分钟"
+            ],
+            "tips": "每天坚持，培养正确体态记忆",
+            "targetArea": "全身"
+          }
+        ],
+        "dailyRoutine": "建议每天早晚各进行一次训练，每次约15-20分钟",
+        "precautions": [
+          "训练前先做5分钟热身活动",
+          "动作要缓慢、控制，不要追求速度",
+          "如有疼痛感，立即停止并咨询医生",
+          "坚持训练，一般4-6周可见明显改善"
+        ]
+      }
+    },
+    "plan/missing": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: 脊柱弯曲/驼背\n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {
+        "title": "个性化体态矫正训练",
+        "summary": "根据您的检测结果定制的矫正训练计划",
+        "exercises": [
+          {
+            "name": "猫牛式",
+            "duration": "10次×3组",
+            "description": "增加脊柱灵活性，改善驼背",
+            "steps": [
+              "四肢着地，手在肩膀正下方，膝盖在髋部正下方",
+              "吸气时，腹部下沉，抬头挺胸（牛式）",
+              "呼气时，背部拱起，低头收腹（猫式）",
+              "缓慢交替进行"
+            ],
+            "tips": "配合呼吸，动作要流畅",
+            "targetArea": "脊柱"
+          },
+          {
+            "name": "俯卧背伸",
+            "duration": "10次×3组",
+            "description": "强化背部肌肉，改善驼背",
+            "steps": [
+              "俯卧在垫子上，双手放在身体两侧",
+              "收紧臀部和背部肌肉",
+              "缓慢抬起上半身，保持3秒",
+              "缓慢放下，重复"
+            ],
+            "tips": "不要用手撑地，靠背部力量抬起",
+            "targetArea": "背部"
+          }
+        ],
+        "dailyRoutine": "建议每天早晚各进行一次训练，每次约15-20分钟",
+        "precautions": [
+          "训练前先做5分钟热身活动",
+          "动作要缓慢、控制，不要追求速度",
+          "如有疼痛感，立即停止并咨询医生",
+          "坚持训练，一般4-6周可见明显改善"
+        ]
+      }
+    },
+    "plan/incomplete": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: 高低肩/肩膀不平\n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {}
+    },
+    "plan/null": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: \n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": null
+    },
+    "plan/http": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: 骨盆倾斜/骨盆前倾\n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {
+        "title": "个性化体态矫正训练",
+        "summary": "根据您的检测结果定制的矫正训练计划",
+        "exercises": [
+          {
+            "name": "骨盆后倾训练",
+            "duration": "15次×3组",
+            "description": "改善骨盆前倾，强化腹部核心",
+            "steps": [
+              "仰卧，双膝弯曲，双脚平放地面",
+              "收紧腹部，将腰部压向地面",
+              "感受骨盆向后倾斜",
+              "保持5秒，放松，重复"
+            ],
+            "tips": "想象用肚脐去贴近脊柱",
+            "targetArea": "骨盆"
+          },
+          {
+            "name": "髂腰肌拉伸",
+            "duration": "每侧30秒×2组",
+            "description": "放松髂腰肌，改善骨盆前倾",
+            "steps": [
+              "单膝跪地，另一腿向前成弓步",
+              "保持上身直立，骨盆向前推",
+              "感受后腿髋部前侧的拉伸",
+              "保持30秒，换另一侧"
+            ],
+            "tips": "保持上身直立，不要前倾",
+            "targetArea": "髋部"
+          }
+        ],
+        "dailyRoutine": "建议每天早晚各进行一次训练，每次约15-20分钟",
+        "precautions": [
+          "训练前先做5分钟热身活动",
+          "动作要缓慢、控制，不要追求速度",
+          "如有疼痛感，立即停止并咨询医生",
+          "坚持训练，一般4-6周可见明显改善"
+        ]
+      }
+    },
+    "plan/network": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: 未知项目\n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {
+        "title": "个性化体态矫正训练",
+        "summary": "根据您的检测结果定制的矫正训练计划",
+        "exercises": [
+          {
+            "name": "靠墙站立",
+            "duration": "2分钟×3组",
+            "description": "培养正确站姿意识",
+            "steps": [
+              "背靠墙站立",
+              "后脑勺、肩胛骨、臀部、小腿、脚跟贴墙",
+              "收紧腹部，保持自然呼吸",
+              "保持2分钟"
+            ],
+            "tips": "每天坚持，培养正确体态记忆",
+            "targetArea": "全身"
+          }
+        ],
+        "dailyRoutine": "建议每天早晚各进行一次训练，每次约15-20分钟",
+        "precautions": [
+          "训练前先做5分钟热身活动",
+          "动作要缓慢、控制，不要追求速度",
+          "如有疼痛感，立即停止并咨询医生",
+          "坚持训练，一般4-6周可见明显改善"
+        ]
+      }
+    },
+    "plan/opt-in-context": {
+      "calls": [
+        {
+          "url": "https://api.deepseek.com/v1/chat/completions",
+          "method": "POST",
+          "contentType": "application/json",
+          "body": {
+            "model": "deepseek-chat",
+            "messages": [
+              {
+                "role": "system",
+                "content": "你是一位专业的儿童青少年体态矫正教练，擅长设计针对性的矫正训练计划。\n请根据用户的体态问题，生成具体可执行的训练计划。\n\n要求：\n1. 动作要安全、适合青少年\n2. 每个动作要有详细的步骤说明\n3. 包含动作要点和注意事项\n4. 训练时间合理，每次15-20分钟\n\n请严格按照以下JSON格式返回（不要包含markdown代码块标记）：\n{\n  \"title\": \"训练计划标题\",\n  \"summary\": \"计划简介（50字以内）\",\n  \"exercises\": [\n    {\n      \"name\": \"动作名称\",\n      \"duration\": \"时长（如：30秒×3组）\",\n      \"description\": \"动作简介\",\n      \"steps\": [\"步骤1\", \"步骤2\", \"步骤3\"],\n      \"tips\": \"动作要点\",\n      \"targetArea\": \"针对部位\"\n    }\n  ],\n  \"dailyRoutine\": \"每日训练建议\",\n  \"precautions\": [\"注意事项1\", \"注意事项2\"]\n}"
+              },
+              {
+                "role": "user",
+                "content": "## 用户体态问题\n\n**检测发现的问题**: 颈部前倾/头部前伸\n\n**综合评分**: 70分\n**风险等级**: 中风险\n\n**详细数据**:\n- 高低肩: 固定肩部样本\n- 头部前倾: 固定头部样本\n- 其他示例: 固定异常样本\n- 正常示例: 固定正常样本\n\n请为这位青少年设计一套针对以上问题的矫正训练计划，包含4-6个具体的训练动作。\n每个动作要详细说明步骤，确保用户能够正确执行。"
+              }
+            ],
+            "temperature": 0.7,
+            "max_tokens": 1500
+          }
+        }
+      ],
+      "output": {
+        "title": "固定响应标题",
+        "summary": "用于解析回归",
+        "exercises": [],
+        "dailyRoutine": "固定训练说明",
+        "precautions": [
+          "固定注意事项"
+        ]
+      }
+    }
+  },
+  "predictions": {
+    "historyless": {
+      "riskTrend": {
+        "current": "medium",
+        "predicted": "medium",
+        "confidence": 50,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "完成度",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "学习进度",
+            "impact": "negative",
+            "score": 0
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 71,
+          "risk": "medium"
+        },
+        {
+          "week": 2,
+          "score": 71,
+          "risk": "medium"
+        },
+        {
+          "week": 3,
+          "score": 72,
+          "risk": "medium"
+        },
+        {
+          "week": 4,
+          "score": 72,
+          "risk": "medium"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+0分",
+          "description": "建议增加运动频率",
+          "priority": "high",
+          "score": 0
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+0分",
+          "description": "建议学习体态健康知识",
+          "priority": "medium",
+          "score": 0
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+0分",
+          "description": "建议定期进行体态检测",
+          "priority": "high",
+          "score": 0
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "increase",
+          "suggestion": "提高运动完成度至80%以上",
+          "expectedImpact": "加速体态改善"
+        },
+        {
+          "type": "add",
+          "suggestion": "增加每周运动次数（当前0次，建议5次）",
+          "expectedImpact": "增强矫正效果"
+        },
+        {
+          "type": "add",
+          "suggestion": "完成至少1个健康教育课程",
+          "expectedImpact": "提升健康意识"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 50,
+      "scoreTrend": "stable",
+      "currentScore": 70
+    },
+    "stored-zero-defaults-to-70": {
+      "riskTrend": {
+        "current": "medium",
+        "predicted": "medium",
+        "confidence": 55,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "完成度",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "学习进度",
+            "impact": "negative",
+            "score": 0
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 71,
+          "risk": "medium"
+        },
+        {
+          "week": 2,
+          "score": 71,
+          "risk": "medium"
+        },
+        {
+          "week": 3,
+          "score": 72,
+          "risk": "medium"
+        },
+        {
+          "week": 4,
+          "score": 72,
+          "risk": "medium"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+0分",
+          "description": "建议增加运动频率",
+          "priority": "high",
+          "score": 0
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+0分",
+          "description": "建议学习体态健康知识",
+          "priority": "medium",
+          "score": 0
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+1分",
+          "description": "建议定期进行体态检测",
+          "priority": "high",
+          "score": 20
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "increase",
+          "suggestion": "提高运动完成度至80%以上",
+          "expectedImpact": "加速体态改善"
+        },
+        {
+          "type": "add",
+          "suggestion": "增加每周运动次数（当前0次，建议5次）",
+          "expectedImpact": "增强矫正效果"
+        },
+        {
+          "type": "add",
+          "suggestion": "完成至少1个健康教育课程",
+          "expectedImpact": "提升健康意识"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 55,
+      "scoreTrend": "stable",
+      "currentScore": 70
+    },
+    "single-unrounded-risk": {
+      "riskTrend": {
+        "current": "high",
+        "predicted": "low",
+        "confidence": 55,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "完成度",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "学习进度",
+            "impact": "negative",
+            "score": 0
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 80,
+          "risk": "medium"
+        },
+        {
+          "week": 2,
+          "score": 80,
+          "risk": "low"
+        },
+        {
+          "week": 3,
+          "score": 81,
+          "risk": "low"
+        },
+        {
+          "week": 4,
+          "score": 81,
+          "risk": "low"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+0分",
+          "description": "建议增加运动频率",
+          "priority": "high",
+          "score": 0
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+0分",
+          "description": "建议学习体态健康知识",
+          "priority": "medium",
+          "score": 0
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+1分",
+          "description": "建议定期进行体态检测",
+          "priority": "high",
+          "score": 20
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "increase",
+          "suggestion": "提高运动完成度至80%以上",
+          "expectedImpact": "加速体态改善"
+        },
+        {
+          "type": "add",
+          "suggestion": "增加每周运动次数（当前0次，建议5次）",
+          "expectedImpact": "增强矫正效果"
+        },
+        {
+          "type": "add",
+          "suggestion": "完成至少1个健康教育课程",
+          "expectedImpact": "提升健康意识"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 55,
+      "scoreTrend": "stable",
+      "currentScore": 79
+    },
+    "single-low-risk-boundary": {
+      "riskTrend": {
+        "current": "high",
+        "predicted": "medium",
+        "confidence": 55,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "完成度",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "学习进度",
+            "impact": "negative",
+            "score": 0
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 60,
+          "risk": "high"
+        },
+        {
+          "week": 2,
+          "score": 60,
+          "risk": "medium"
+        },
+        {
+          "week": 3,
+          "score": 61,
+          "risk": "medium"
+        },
+        {
+          "week": 4,
+          "score": 61,
+          "risk": "medium"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+0分",
+          "description": "建议增加运动频率",
+          "priority": "high",
+          "score": 0
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+0分",
+          "description": "建议学习体态健康知识",
+          "priority": "medium",
+          "score": 0
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+1分",
+          "description": "建议定期进行体态检测",
+          "priority": "high",
+          "score": 20
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "increase",
+          "suggestion": "提高运动完成度至80%以上",
+          "expectedImpact": "加速体态改善"
+        },
+        {
+          "type": "add",
+          "suggestion": "增加每周运动次数（当前0次，建议5次）",
+          "expectedImpact": "增强矫正效果"
+        },
+        {
+          "type": "add",
+          "suggestion": "完成至少1个健康教育课程",
+          "expectedImpact": "提升健康意识"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 55,
+      "scoreTrend": "stable",
+      "currentScore": 59
+    },
+    "three-overlapping-windows": {
+      "riskTrend": {
+        "current": "high",
+        "predicted": "low",
+        "confidence": 67,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "negative",
+            "score": 20
+          },
+          {
+            "name": "完成度",
+            "impact": "positive",
+            "score": 81
+          },
+          {
+            "name": "学习进度",
+            "impact": "positive",
+            "score": 33
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 92,
+          "risk": "low"
+        },
+        {
+          "week": 2,
+          "score": 93,
+          "risk": "low"
+        },
+        {
+          "week": 3,
+          "score": 95,
+          "risk": "low"
+        },
+        {
+          "week": 4,
+          "score": 96,
+          "risk": "low"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+8分",
+          "description": "建议增加运动频率",
+          "priority": "high",
+          "score": 81
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+2分",
+          "description": "已完成健康知识学习",
+          "priority": "low",
+          "score": 33.33333333333333
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+3分",
+          "description": "检测频率良好",
+          "priority": "low",
+          "score": 60
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "add",
+          "suggestion": "增加每周运动次数（当前1次，建议5次）",
+          "expectedImpact": "增强矫正效果"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 67,
+      "scoreTrend": "stable",
+      "currentScore": 90
+    },
+    "exactly-80-completion": {
+      "riskTrend": {
+        "current": "high",
+        "predicted": "low",
+        "confidence": 72,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "negative",
+            "score": 20
+          },
+          {
+            "name": "完成度",
+            "impact": "positive",
+            "score": 80
+          },
+          {
+            "name": "学习进度",
+            "impact": "negative",
+            "score": 0
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 83,
+          "risk": "low"
+        },
+        {
+          "week": 2,
+          "score": 85,
+          "risk": "low"
+        },
+        {
+          "week": 3,
+          "score": 88,
+          "risk": "low"
+        },
+        {
+          "week": 4,
+          "score": 90,
+          "risk": "low"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+8分",
+          "description": "建议增加运动频率",
+          "priority": "high",
+          "score": 80
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+0分",
+          "description": "建议学习体态健康知识",
+          "priority": "medium",
+          "score": 0
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+4分",
+          "description": "检测频率良好",
+          "priority": "low",
+          "score": 80
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "add",
+          "suggestion": "增加每周运动次数（当前1次，建议5次）",
+          "expectedImpact": "增强矫正效果"
+        },
+        {
+          "type": "add",
+          "suggestion": "完成至少1个健康教育课程",
+          "expectedImpact": "提升健康意识"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 72,
+      "scoreTrend": "improving",
+      "currentScore": 80
+    },
+    "just-above-80-completion": {
+      "riskTrend": {
+        "current": "high",
+        "predicted": "low",
+        "confidence": 72,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "negative",
+            "score": 20
+          },
+          {
+            "name": "完成度",
+            "impact": "positive",
+            "score": 80
+          },
+          {
+            "name": "学习进度",
+            "impact": "positive",
+            "score": 100
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 84,
+          "risk": "low"
+        },
+        {
+          "week": 2,
+          "score": 87,
+          "risk": "low"
+        },
+        {
+          "week": 3,
+          "score": 91,
+          "risk": "low"
+        },
+        {
+          "week": 4,
+          "score": 94,
+          "risk": "low"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+8分",
+          "description": "建议增加运动频率",
+          "priority": "high",
+          "score": 80.01
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+2分",
+          "description": "已完成健康知识学习",
+          "priority": "low",
+          "score": 100
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+4分",
+          "description": "检测频率良好",
+          "priority": "low",
+          "score": 80
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "add",
+          "suggestion": "增加每周运动次数（当前1次，建议5次）",
+          "expectedImpact": "增强矫正效果"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 72,
+      "scoreTrend": "improving",
+      "currentScore": 80
+    },
+    "decline-floor": {
+      "riskTrend": {
+        "current": "high",
+        "predicted": "high",
+        "confidence": 79,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "negative",
+            "score": 40
+          },
+          {
+            "name": "完成度",
+            "impact": "negative",
+            "score": 0
+          },
+          {
+            "name": "学习进度",
+            "impact": "negative",
+            "score": 0
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 0,
+          "risk": "high"
+        },
+        {
+          "week": 2,
+          "score": 0,
+          "risk": "high"
+        },
+        {
+          "week": 3,
+          "score": 0,
+          "risk": "high"
+        },
+        {
+          "week": 4,
+          "score": 0,
+          "risk": "high"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+0分",
+          "description": "建议增加运动频率",
+          "priority": "high",
+          "score": 0
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+0分",
+          "description": "建议学习体态健康知识",
+          "priority": "medium",
+          "score": 0
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+5分",
+          "description": "检测频率良好",
+          "priority": "low",
+          "score": 100
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "increase",
+          "suggestion": "提高运动完成度至80%以上",
+          "expectedImpact": "加速体态改善"
+        },
+        {
+          "type": "add",
+          "suggestion": "增加每周运动次数（当前2次，建议5次）",
+          "expectedImpact": "增强矫正效果"
+        },
+        {
+          "type": "add",
+          "suggestion": "完成至少1个健康教育课程",
+          "expectedImpact": "提升健康意识"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 79,
+      "scoreTrend": "declining",
+      "currentScore": 0.5
+    },
+    "improvement-and-confidence-ceiling": {
+      "riskTrend": {
+        "current": "high",
+        "predicted": "low",
+        "confidence": 95,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "positive",
+            "score": 100
+          },
+          {
+            "name": "完成度",
+            "impact": "positive",
+            "score": 99
+          },
+          {
+            "name": "学习进度",
+            "impact": "positive",
+            "score": 67
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 100,
+          "risk": "low"
+        },
+        {
+          "week": 2,
+          "score": 100,
+          "risk": "low"
+        },
+        {
+          "week": 3,
+          "score": 100,
+          "risk": "low"
+        },
+        {
+          "week": 4,
+          "score": 100,
+          "risk": "low"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+10分",
+          "description": "运动频率良好，继续保持",
+          "priority": "medium",
+          "score": 99
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+4分",
+          "description": "已完成健康知识学习",
+          "priority": "low",
+          "score": 66.66666666666666
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+10分",
+          "description": "检测频率良好",
+          "priority": "low",
+          "score": 100
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 95,
+      "scoreTrend": "improving",
+      "currentScore": 99
+    },
+    "exact-trend-boundary": {
+      "riskTrend": {
+        "current": "high",
+        "predicted": "medium",
+        "confidence": 90,
+        "timeframe": "4周后",
+        "factors": [
+          {
+            "name": "运动频率",
+            "impact": "positive",
+            "score": 100
+          },
+          {
+            "name": "完成度",
+            "impact": "negative",
+            "score": 69
+          },
+          {
+            "name": "学习进度",
+            "impact": "positive",
+            "score": 100
+          }
+        ]
+      },
+      "futureForcast": [
+        {
+          "week": 1,
+          "score": 74,
+          "risk": "medium"
+        },
+        {
+          "week": 2,
+          "score": 74,
+          "risk": "medium"
+        },
+        {
+          "week": 3,
+          "score": 75,
+          "risk": "medium"
+        },
+        {
+          "week": 4,
+          "score": 75,
+          "risk": "medium"
+        }
+      ],
+      "behaviorImpact": [
+        {
+          "behavior": "规律运动",
+          "impact": "+7分",
+          "description": "运动频率良好，继续保持",
+          "priority": "medium",
+          "score": 69.2
+        },
+        {
+          "behavior": "健康学习",
+          "impact": "+2分",
+          "description": "已完成健康知识学习",
+          "priority": "low",
+          "score": 100
+        },
+        {
+          "behavior": "定期检测",
+          "impact": "+6分",
+          "description": "检测频率良好",
+          "priority": "low",
+          "score": 100
+        }
+      ],
+      "adjustments": [
+        {
+          "type": "increase",
+          "suggestion": "提高运动完成度至80%以上",
+          "expectedImpact": "加速体态改善"
+        },
+        {
+          "type": "monitor",
+          "suggestion": "持续监测体态变化，每周至少检测1次",
+          "expectedImpact": "及时发现问题"
+        }
+      ],
+      "confidence": 90,
+      "scoreTrend": "stable",
+      "currentScore": 73
+    }
+  }
+}

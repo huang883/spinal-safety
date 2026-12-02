@@ -1,0 +1,17 @@
+{
+  "name": "spinal-safety-v2",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "db:migrate": "wrangler d1 migrations apply spine-v2 --local",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.*",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {"@mediapipe/pose": "0.5.1675469404", "hono": "^4", "react": "^19", "react-dom": "^19", "zod": "^4"},
+  "devDependencies": {"@cloudflare/vite-plugin": "^1", "@cloudflare/workers-types": "^5", "@playwright/test": "^1", "@types/node": "^22", "@types/react": "^19", "@types/react-dom": "^19", "@vitejs/plugin-react": "^5", "tsx": "^4", "typescript": "5.9.3", "vite": "^7", "wrangler": "^4"}
+}
