@@ -2,6 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api, message } from './http'
 import { ProfileForm, type Profile } from './profile'
+import { LiveCameraPage, LiveRecordsPage } from './live/page'
+import { CoachPage, TrackingPage } from './coach'
 import { NewReport, ReportHistory, ReportDetails } from './reports'
 import './style.css'
 
@@ -60,11 +62,16 @@ function App() {
   else if(user&&profile&&(path==='/assessments/new'||path==='/ai-detect'))page=<NewReport/>
   else if(user&&profile&&path==='/reports')page=<ReportHistory/>
   else if(user&&profile&&/^\/reports\/[a-zA-Z0-9_-]+$/.test(path))page=<ReportDetails id={path.split('/')[2]}/>
-  else if(user&&profile&&path==='/health-report')page=<ReportHistory/>
+  else if(user&&profile&&['/coach','/education'].includes(path))page=<CoachPage realTimeHref="/coach/realtime"/>
+  else if(user&&profile&&path==='/coach/realtime')page=<LiveCameraPage/>
+  else if(user&&profile&&path==='/coach/realtime/records')page=<LiveRecordsPage/>
+  else if(user&&profile&&/^\/coach\/realtime\/records\/[a-zA-Z0-9_-]+$/.test(path))page=<LiveRecordsPage id={path.split('/')[4]}/>
+  else if(user&&profile&&['/tracking','/data-tracking'].includes(path))page=<TrackingPage/>
+  else if(user&&profile&&['/health-report','/report'].includes(path))page=<ReportHistory/>
   else if(user&&profile)page=<section className="panel"><h1>找不到页面</h1><a href="/dashboard">返回首页</a></section>
   else page=<p>正在转到下一步…</p>
   return <><header className="top"><a className="brand" href={user?'/dashboard':'/'}><span>脊</span>脊安守护 <small>V2</small></a>
-    {user?<nav aria-label="主导航"><a href="/dashboard">首页</a><a href="/assessments/new">检测</a><a href="/reports">报告</a><a href="/account">我的</a></nav>:<nav aria-label="账户导航"><a href="/login">登录</a><a href="/register">注册</a></nav>}</header>
+    {user?<nav aria-label="主导航"><a href="/dashboard">首页</a><a href="/assessments/new">检测</a><a href="/reports">报告</a><a href="/coach">教练</a><a href="/tracking">追踪</a><a href="/account">我的</a></nav>:<nav aria-label="账户导航"><a href="/login">登录</a><a href="/register">注册</a></nav>}</header>
     <main>{error?<section className="panel"><p role="alert">{error}</p><button onClick={()=>location.reload()}>重新加载</button></section>:page}</main>
     <footer>脊安守护 · 个人体态记录 · 不作为医疗诊断</footer></>
 }

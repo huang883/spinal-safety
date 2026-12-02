@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { api, message } from './http'
 
-const groups={child:'儿童（3–12 岁）',teen:'青少年（13–17 岁）',youth:'青年及成人（18 岁以上）'} as const
+const groups={child:'儿童（3–12 岁）',teen:'青少年（参考 13–18 岁）',youth:'青年（参考 19–25 岁）'} as const
 type Group=keyof typeof groups
 export type Profile=Record<string,string|number|boolean|null|undefined>
 type Q={key:string,title:string,options:string[],multi?:boolean,other?:boolean}
@@ -38,6 +38,7 @@ export function ProfileForm({initial}:{initial:Profile|null}) {
   const questions=group==='child'?young:older
   const changing=group!==start
   const text=(key:string)=>String(form[key]??'')
+  const gender=text('gender')==='male'?'男':text('gender')==='female'?'女':text('gender')
   const questionsBlock=(section:Q[])=>section.map(item=>{
     const raw=selected(form[item.key]), custom=item.other?raw.filter(v=>!item.options.includes(v)):[]
     const current=raw.map(v=>custom.includes(v)?'其他':v)
@@ -58,13 +59,14 @@ export function ProfileForm({initial}:{initial:Profile|null}) {
     const missing=questions.find(q=>!selected(form[q.key]).length)
     if(missing){setError('请回答：'+missing.title);return}
     setBusy(true)
-    const body:Record<string,unknown>={ageGroup:group,gender:form.gender,height:Number(form.height),weight:Number(form.weight),consentAgreed:true}
+    const body:Record<string,unknown>={ageGroup:group,gender,height:Number(form.height),weight:Number(form.weight),consentAgreed:true}
     if(group==='child')body.birthYear=Number(form.birthYear??form.birth_year)
     else body.age=Number(form.age)
     for(const q of questions){
       const vals=selected(form[q.key]).map(v=>v==='其他'&&q.other ? String(form[q.key+'Other']??'').trim() : v).filter(Boolean)
       body[q.key]=q.multi?vals:vals[0]
     }
+    if(group!=='child')body.spineIssues=body.spinePostureIssues
     try{await api('/profile',body,initial?'PUT':'POST');location.assign('/dashboard')}catch(e){setError(message(e));setBusy(false)}
   }
   return <section className="panel narrow">
@@ -74,8 +76,8 @@ export function ProfileForm({initial}:{initial:Profile|null}) {
       {error&&<p role="alert">{error}</p>}
       {step===1?<><label>年龄组<select value={group} onChange={e=>setGroup(e.target.value as Group)}>{Object.entries(groups).map(([value,label])=><option value={value} key={value}>{label}</option>)}</select></label>
       <div className="grid">
-        <label>性别<select value={text('gender')} required onChange={e=>set('gender',e.target.value)}><option value="">请选择</option><option value="male">男</option><option value="female">女</option></select></label>
-        {group==='child'?<label>出生年份<select required value={text('birthYear')||text('birth_year')} onChange={e=>set('birthYear',e.target.value)}><option value="">请选择</option>{Array.from({length:10},(_,i)=>year-12+i).map(y=><option key={y}>{y}</option>)}</select></label>:<label>年龄（岁）<input type="number" required min={group==='teen'?13:18} max={group==='teen'?17:120} value={changing&&form.age===initial?.age?'':text('age')} onChange={e=>set('age',e.target.value)}/></label>}
+        <label>性别<select value={gender} required onChange={e=>set('gender',e.target.value)}><option value="">请选择</option><option value="男">男</option><option value="女">女</option></select></label>
+        {group==='child'?<label>出生年份<select required value={text('birthYear')||text('birth_year')} onChange={e=>set('birthYear',e.target.value)}><option value="">请选择</option>{Array.from({length:10},(_,i)=>year-12+i).map(y=><option key={y}>{y}</option>)}</select></label>:<label>年龄（岁）<input type="number" required min={1} max={120} value={changing&&form.age===initial?.age?'':text('age')} onChange={e=>set('age',e.target.value)}/></label>}
         <label>身高（cm）<input required type="number" step=".1" min="30" max="260" value={text('height')} onChange={e=>set('height',e.target.value)}/></label>
         <label>体重（kg）<input required type="number" step=".1" min="2" max="500" value={text('weight')} onChange={e=>set('weight',e.target.value)}/></label>
       </div><button>下一步</button></>:<>

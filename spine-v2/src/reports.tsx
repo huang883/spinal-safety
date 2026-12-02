@@ -37,7 +37,7 @@ export function NewReport() {
   }
   return <section className="panel">
     <p className="eyebrow">01 / 体态检测</p><h1>三视角照片检测</h1>
-    <p>请选用同一人、光线良好、全身清晰的三张照片。原始照片在当前浏览器内检测，不会上传；保存报告时仅发送关键点和设备配置，报告不保存原始关键点。</p>
+    <p>请选用同一人、光线良好、全身清晰的三张照片。原始照片在当前浏览器内检测，不会上传；保存报告时仅发送关键点和设备配置，报告不保存原始关键点。如服务器配置 DeepSeek，生成文字建议时会发送派生指标，不发送身份、原图或坐标。</p>
     <p className="muted">体态评分仅用于观察与记录，不作为医疗诊断。</p>
     <form onSubmit={save}>
       <div className="grid three">{(Object.keys(viewLabels) as View[]).map(view=><label className="upload" key={view}>{viewLabels[view]}照片<input type="file" aria-label={viewLabels[view]+'照片'} accept="image/*" required disabled={!!wait} onChange={e=>setFile(view,e.target.files?.[0])}/>{files[view]&&<span>{files[view]?.name}</span>}</label>)}</div>
@@ -91,7 +91,7 @@ export function ReportDetails({id}:{id:string}) {
     {fields.length?<dl>{fields.map(x=><div key={x.key}><dt>{x.label}</dt><dd>{x.value} {x.unit}</dd><small>{({good:'正常',warning:'需关注',danger:'异常'})[x.status]} · 旧版参考 {x.normal}</small></div>)}</dl>:<p>没有可用的历史指标。</p>}
     {comparison.length>0&&<><h2>与近期最早记录对比</h2><ul className="record-list">{comparison.map(x=><li key={x.label}>{x.label}：{x.before} → {x.after} {x.unit}</li>)}</ul></>}
     <h2>体态建议</h2><ul className="suggestions">{suggestionLines(report.ai_suggestions).map((line,i)=><li key={i}>{line}</li>)}</ul>
-    <div className="actions"><button type="button" onClick={forecast} disabled={predicting}>{predicting?'正在计算…':'查看四周预测'}</button><button type="button" className="secondary" onClick={offerShare}>分享报告摘要</button><a href="/reports">返回报告列表</a></div>
+    <div className="actions"><button type="button" onClick={forecast} disabled={predicting}>{predicting?'正在计算…':'查看四周预测'}</button><button type="button" className="secondary" onClick={offerShare}>分享报告摘要</button><a className="button secondary" href={'/coach?reportId='+encodeURIComponent(id)}>开始训练</a><a href="/reports">返回报告列表</a></div>
     {predictionError&&<p role="alert">{predictionError}</p>}
     {prediction&&<section><h2>未来四周</h2><p>按当前账号在 {date(prediction.inputs.asOf)} 的历史数据计算，并非按这份旧报告的日期重算。</p>
       <ul className="record-list">{prediction.data.futureForcast.map((w,i)=><li key={i}>第 {w.week} 周：<strong>{w.score} 分</strong></li>)}</ul>

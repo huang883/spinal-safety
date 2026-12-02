@@ -34,6 +34,8 @@ npm run test:browser
 - `/onboarding`、`/account/profile`：个人档案
 - `/assessments/new`：三视角照片检测
 - `/reports`、`/reports/:id`：报告列表和本人报告
+- `/coach`、`/tracking`：数字教练、普通训练、学习及历史
+- `/coach/realtime`、`/coach/realtime/records`：摄像头和独立实时训练历史
 - `/api/predictions/analyze`：以现有历史范围计算未来四周
 - `/api/legacy/express/auth/{register,login}` 及 `/api/legacy/express/profile`：旧 Express 使用方的迁移入口；新版需重新登录，用户、报告 ID 为不透明字符串
 

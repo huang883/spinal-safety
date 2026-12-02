@@ -18,7 +18,7 @@ async function signIn(page:Page,p:string){
 }
 async function profile(page:Page){
  await expect(page.getByRole('heading',{name:'填写健康档案'})).toBeVisible()
- await page.getByLabel('性别').selectOption('male')
+ await page.getByLabel('性别').selectOption('男')
  await page.getByLabel('年龄（岁）').fill('22')
  await page.getByLabel('身高（cm）').fill('175')
  await page.getByLabel('体重（kg）').fill('67')
@@ -75,4 +75,99 @@ test('真实注册、档案、两次检测记录和按 ID 回读；固定姿态�
  await other.goto(A.url)
  await expect(other.getByRole('alert')).toContainText('不存在或不属于你')
  await other.close()
+})
+
+test('重新提交不会重复创建报告；没有正侧有效姿态不入库',async({page})=>{
+ await signUp(page,phone());await profile(page)
+ const requestId=crypto.randomUUID()
+ const landmark=poses(false).map(({x,y,visibility})=>({x,y,score:visibility}))
+ const body={requestId,deviceProfile:'desktop',landmarks:{front:landmark,side:landmark,back:landmark}}
+ const [a,b]=await Promise.all([page.request.post('/api/assessments',{data:body}),page.request.post('/api/assessments',{data:body})])
+ expect([a.status(),b.status()].sort()).toEqual([200,201])
+ const saved=await a.json() as {id:string}
+ expect((await b.json()).id).toBe(saved.id)
+ const missing=await page.request.post('/api/assessments',{data:{...body,requestId:crypto.randomUUID(),landmarks:{front:null,side:null,back:landmark}}})
+ expect(missing.status()).toBe(422)
+ const history=await (await page.request.get('/api/assessments/history')).json()
+ expect(history.total).toBe(1)
+ expect(history.data[0].id).toBe(saved.id)
+})
+
+test('报告推荐生成计划、普通训练打卡、数字课程手动确认',async({page})=>{
+ await signUp(page,phone());await profile(page)
+ await assess(page,true)
+ await page.getByRole('link',{name:'开始训练'}).click()
+ await expect(page.getByRole('heading',{name:'数字教练'})).toBeVisible()
+ const button=page.getByRole('button',{name:'生成训练计划',exact:true})
+ if(await button.isVisible()) await button.click()
+ const plan=page.getByRole('heading',{name:'体态训练计划'}).locator('..')
+ const movements=plan.locator('li button')
+ await expect(movements.first()).toBeVisible({timeout:12000})
+ const name=(await movements.first().textContent())!.trim()
+ await movements.first().click()
+ await page.getByLabel('实际训练时长（分钟）').fill('12')
+ await page.getByRole('button',{name:'我已完成，保存打卡'}).click()
+ await page.getByRole('link',{name:'查看打卡'}).click()
+ await expect(page.getByText(name,{exact:false}).last()).toBeVisible()
+ await page.goto('/coach')
+ await page.getByRole('link',{name:'数字课程',exact:true}).click()
+ await page.getByRole('link',{name:/体态健康课程/}).first().click()
+ await expect(page.getByText('课程进度：0%。',{exact:false})).toBeVisible()
+ await page.getByRole('button',{name:'确认学完本课'}).first().click()
+ await expect(page.getByRole('button',{name:'已确认学完'})).toBeVisible()
+ await page.reload()
+ await expect(page.getByRole('button',{name:'已确认学完'})).toBeVisible()
+})
+
+test('实时训练从摄像头流替身抓取前后测，按记录重开；不写入四周预测',async({page})=>{
+ await signUp(page,phone());await profile(page)
+ await page.addInitScript(()=>{
+  const active=document.createElement('canvas');active.width=640;active.height=480
+  const context=active.getContext('2d')!
+  let n=0
+  Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>{
+   const stream=active.captureStream(15)
+   window.setInterval(()=>{context.fillStyle=n++%2?'white':'black';context.fillRect(0,0,640,480)},60)
+   Reflect.set(window,'spineTestTrack',stream.getVideoTracks()[0])
+   return stream
+  }})
+ })
+ const pose=poses(false)
+ await page.route('**/vendor/mediapipe-pose/pose.js',route=>route.fulfill({
+   contentType:'text/javascript',
+   body:`window.Pose=class { n=0; setOptions(){} onResults(fn){this.fn=fn} initialize(){return Promise.resolve()} async send(){const points=${JSON.stringify(pose)};points[27]={x:(.42+(this.n++%7)*.02),y:.96,visibility:1};this.fn({poseLandmarks:points})} async close(){} }`
+ }))
+ const baseline=(await (await page.request.get('/api/predictions/analyze')).json()).data
+ await page.goto('/coach');await page.getByRole('link',{name:'实时动作分析'}).click()
+ await expect(page.getByRole('heading',{name:'实时动作分析'})).toBeVisible()
+ expect(await page.evaluate(()=>Reflect.get(window,'spineTestTrack')===undefined)).toBe(true)
+ await page.getByRole('button',{name:'开启摄像头'}).click()
+ const knee=page.getByText('左侧膝角',{exact:true}).locator('..')
+ await expect(knee).toContainText('°',{timeout:15000})
+ await page.getByRole('button',{name:'抓取前测'}).click()
+ await expect(page.getByText(/前测 .*° · 后测 未抓取/)).toBeVisible()
+ await page.waitForTimeout(400)
+ await page.getByRole('button',{name:'抓取后测'}).click()
+ await expect(page.getByText(/后测减前测/)).toBeVisible()
+ await page.getByRole('button',{name:'停止摄像头'}).click()
+ expect(await page.evaluate(()=>Reflect.get(window,'spineTestTrack')?.readyState)).toBe('ended')
+ await page.getByRole('button',{name:'保存实时训练'}).click()
+ await expect(page.getByRole('heading',{name:'实时训练记录'})).toBeVisible()
+ await expect(page.getByText(/左侧膝角：前测/)).toBeVisible()
+ await page.reload()
+ await expect(page.getByText(/左侧膝角：前测/)).toBeVisible()
+ await expect(page.getByText(/当前指标的首次记录/)).toBeVisible()
+ const after=(await (await page.request.get('/api/predictions/analyze')).json()).data
+ expect(after).toEqual(baseline)
+})
+
+test('拒绝摄像头权限时不制造可保存的前后测',async({page})=>{
+ await signUp(page,phone());await profile(page)
+ await page.addInitScript(()=>Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>{
+  throw new DOMException('Test denied','NotAllowedError')
+ }}))
+ await page.goto('/coach/realtime')
+ await page.getByRole('button',{name:'开启摄像头'}).click()
+ await expect(page.getByRole('alert')).toContainText(/权限|拒绝/)
+ await expect(page.getByRole('button',{name:'保存实时训练'})).toBeDisabled()
 })
