@@ -1,6 +1,7 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { Miniflare } from 'miniflare'
 import { reportProblems } from '../src/server/learning'
@@ -29,7 +30,7 @@ before(async()=>{
   const worker=await build({
     stdin:{
       contents:`import { Hono } from 'hono'; import { accounts } from './src/server/accounts'; import { learning } from './src/server/learning'; import { assessments } from './src/server/assessments'; const app = new Hono(); app.route('/api',accounts); app.route('/api',assessments); app.route('/api',learning); export default app;`,
-      resolveDir:new URL('..',import.meta.url).pathname,loader:'ts',
+      resolveDir:fileURLToPath(new URL('..',import.meta.url)),loader:'ts',
     },
     bundle:true,write:false,format:'esm'
   })
@@ -39,9 +40,19 @@ before(async()=>{
     env:{DB:{type:'d1',id:'spine-learning-test-db'}}
   }}]})
   const db=await runtime.getD1Database('DB')
-  for(const path of ['0001_accounts','0002_assessments','0003_learning']) {
+  for(const path of ['0001_accounts','0002_assessments','0003_learning','0005_commerce']) {
     const sql=await readFile(new URL('../migrations/'+path+'.sql',import.meta.url),'utf8')
-    await db.batch(sql.split(';').map(q=>q.trim()).filter(Boolean).map(q=>db.prepare(q)))
+    const statements:string[]=[]
+    let statement='',trigger=false
+    for(const line of sql.split('\n')){
+      if(/^CREATE TRIGGER/.test(line))trigger=true
+      statement+=line+'\n'
+      if(trigger?line.trim()==='END;':/;\s*$/.test(line)){
+        statements.push(statement.trim().slice(0,-1));statement='';trigger=false
+      }
+    }
+    assert.equal(statement.trim(),'')
+    await db.batch(statements.map(q=>db.prepare(q)))
   }
   a=await localUser('13900000011'); b=await localUser('13900000012')
   await db.batch([

@@ -1,6 +1,10 @@
 import { test,expect,type Page } from '@playwright/test'
 import { randomInt } from 'node:crypto'
 import { Buffer } from 'node:buffer'
+import { mkdir } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { join } from 'node:path'
+async function evidence(page:Page,name:string){const dir=process.env.SPINE_CAPTURE_DIR;if(!dir)return;await mkdir(dir,{recursive:true});await page.screenshot({path:join(dir,name+'.png'),fullPage:true,animations:'disabled'})}
 const sample=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jKigAAAAASUVORK5CYII=','base64')
 const phone=()=> '139'+String(randomInt(10000000,99999999))
 async function signUp(page:Page,p:string){
@@ -65,6 +69,12 @@ test('真实注册、档案、两次检测记录和按 ID 回读；固定姿态�
  await page.getByRole('button',{name:'查看四周预测'}).click()
  await expect(page.getByRole('heading',{name:'未来四周'})).toBeVisible()
  await expect(page.getByText('第 4 周：')).toBeVisible()
+ await evidence(page,'01-report')
+ await page.evaluate(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}))
+ await page.getByRole('button',{name:'分享报告摘要'}).click()
+ const share=await page.getByLabel('可复制的摘要').inputValue()
+ expect(share).toContain('我的体态评分')
+ expect(share).not.toContain(A.url.split('/').at(-1))
  await page.goto('/account');await page.getByRole('button',{name:'退出登录'}).click()
  await expect(page).toHaveURL('/login')
  await signIn(page,firstPhone);await expect(page).toHaveURL('/dashboard')
@@ -103,6 +113,7 @@ test('报告推荐生成计划、普通训练打卡、数字课程手动确认',
  const plan=page.getByRole('heading',{name:'体态训练计划'}).locator('..')
  const movements=plan.locator('li button')
  await expect(movements.first()).toBeVisible({timeout:12000})
+ await evidence(page,'02-coach')
  const name=(await movements.first().textContent())!.trim()
  await movements.first().click()
  await page.getByLabel('实际训练时长（分钟）').fill('12')
@@ -157,6 +168,22 @@ test('实时训练从摄像头流替身抓取前后测，按记录重开；不�
  await page.reload()
  await expect(page.getByText(/左侧膝角：前测/)).toBeVisible()
  await expect(page.getByText(/当前指标的首次记录/)).toBeVisible()
+ await evidence(page,'03-live')
+ const savedUrl=page.url()
+ const compared=await page.request.post('/api/live/trainings',{data:{
+  requestId:crypto.randomUUID(),exercise:'squat',side:'left',joint:'knee',
+  before:{value:97,timeMs:10},after:{value:115,timeMs:510},sampleCount:4,totalMs:520,observedMs:500
+ }})
+ expect(compared.status()).toBe(201)
+ const comparableId=(await compared.json()).id as string
+ await page.reload()
+ await page.getByLabel('选择本人记录作为参照').selectOption(comparableId)
+ await expect(page.getByText('这是本人历史对比，不判断动作是否达标。',{exact:false})).toBeVisible()
+ await expect(page.getByRole('img',{name:'本人历次后测角度'})).toBeVisible()
+ await page.getByRole('link',{name:'参照记录',exact:true}).click()
+ await expect(page).toHaveURL(new RegExp(comparableId+'$'))
+ await page.goto(savedUrl)
+ await expect(page.getByRole('heading',{name:'实时训练记录'})).toBeVisible()
  const after=(await (await page.request.get('/api/predictions/analyze')).json()).data
  expect(after).toEqual(baseline)
 })
@@ -170,4 +197,88 @@ test('拒绝摄像头权限时不制造可保存的前后测',async({page})=>{
  await page.getByRole('button',{name:'开启摄像头'}).click()
  await expect(page.getByRole('alert')).toContainText(/权限|拒绝/)
  await expect(page.getByRole('button',{name:'保存实时训练'})).toBeDisabled()
+})
+
+test('同月检测奖励只记一次，积分余额和流水一致',async({page})=>{
+ await signUp(page,phone());await profile(page)
+ const A=await assess(page,false)
+ await assess(page,true)
+ await page.goto('/points')
+ await expect(page.getByRole('heading',{name:'我的积分'})).toBeVisible()
+ await expect(page.getByText(/10 分 · 连续检测 1 个月/)).toBeVisible()
+ const ledger=page.locator('#points-history')
+ await expect(ledger.locator('li')).toHaveCount(1)
+ await expect(ledger.locator('li')).toContainText('+10 分')
+ await evidence(page,'04-points')
+ const history=await (await page.request.get('/api/points/history')).json()
+ expect(history.logs[0].referenceId).toBe(A.url.split('/').at(-1))
+})
+
+test('管理员与会员端对账：新增商品、兑换、更新订单备注和开关站点',async({page,browser})=>{
+ test.setTimeout(65000)
+ const staff=await browser.newPage()
+ const staffPhone=phone()
+ const password='V2BrowserTest!29'
+ const product='端到端验收商品 '+randomInt(100_000,999_999)
+ try{
+  await signUp(page,phone());await profile(page)
+  await assess(page,false)
+  await page.goto('/admin')
+  await expect(page.getByRole('heading',{name:'管理员登录'})).toBeVisible()
+  expect((await page.request.get('/api/admin/users')).status()).toBe(403)
+
+  const reg=await staff.request.post('/api/auth/register',{data:{phone:staffPhone,password}})
+  expect(reg.ok()).toBe(true)
+  execFileSync(process.execPath,['node_modules/wrangler/bin/wrangler.js','d1','execute','spine-v2','--local','--command',
+    `UPDATE users SET role='admin' WHERE phone='${staffPhone}';`],{cwd:process.cwd(),timeout:15000})
+  await staff.goto('/admin')
+  await staff.getByLabel('管理员手机号或邮箱').fill(staffPhone)
+  await staff.getByLabel('管理员密码').fill(password)
+  await staff.getByRole('button',{name:'进入管理后台'}).click()
+  await expect(staff.getByRole('heading',{name:'管理后台'})).toBeVisible()
+  await staff.getByRole('link',{name:'商品',exact:true}).click()
+  await staff.getByRole('button',{name:'新建商品'}).click()
+  await staff.getByLabel('商品名称').fill(product)
+  await staff.getByLabel('所需积分').fill('5')
+  await staff.getByLabel('要求连续月数').fill('1')
+  await staff.getByLabel('库存').fill('1')
+  await staff.getByRole('button',{name:'保存商品'}).click()
+  await expect(staff.getByRole('status')).toContainText('商品已保存')
+
+  await page.goto('/points')
+  await page.getByRole('button',{name:'兑换 '+product,exact:true}).click()
+  await page.getByLabel('收货人').fill('本地验收人')
+  await page.getByLabel('收货电话').fill('13900000000')
+  await page.getByLabel('收货地址').fill('本地验收地址，不寄送')
+  await page.getByRole('button',{name:'确认兑换'}).click()
+  await expect(page.getByRole('status')).toContainText('消耗 5 积分')
+  await expect(page.locator('#orders')).toContainText(product)
+  await staff.reload()
+  await expect(staff.getByText(product,{exact:true}).locator('..')).toContainText('库存 0')
+
+  await staff.getByRole('link',{name:'订单',exact:true}).click()
+  const order=staff.getByRole('heading',{name:new RegExp(product)}).locator('..')
+  await order.getByLabel('订单状态').selectOption('processing')
+  await order.getByLabel('运营备注').fill('本地验收，无发货')
+  await order.getByRole('button',{name:'保存订单'}).click()
+  await expect(staff.getByRole('status')).toContainText('订单已保存')
+  await page.reload()
+  await expect(page.locator('#orders')).toContainText('本地验收，无发货')
+  await evidence(staff,'05-admin-order')
+
+  await staff.getByRole('link',{name:'站点',exact:true}).click()
+  staff.on('dialog',dialog=>void dialog.accept())
+  await staff.getByRole('button',{name:'进入维护模式'}).click()
+  await expect(staff.getByText('站点状态：维护关闭')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading',{name:'站点维护中'})).toBeVisible()
+  await staff.getByRole('button',{name:'恢复开放'}).click()
+  await expect(staff.getByText('站点状态：开放')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading',{name:'我的积分'})).toBeVisible()
+ }finally{
+  const state=await staff.request.get('/api/admin/check-site').then(x=>x.json()).catch(()=>null)
+  if(state?.isOpen===false)await staff.request.post('/api/admin/site-status',{data:{status:'open'}})
+  await staff.close()
+ }
 })

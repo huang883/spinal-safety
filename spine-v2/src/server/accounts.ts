@@ -11,7 +11,7 @@ export type AccountUser = {
   role: 'user' | 'admin';
 };
 export type AccountEnv = {
-  Bindings: { DB: D1Database; DEEPSEEK_API_KEY?: string; DEEPSEEK_BASE_URL?: string };
+  Bindings: { DB: D1Database; DEEPSEEK_API_KEY?: string; DEEPSEEK_BASE_URL?: string; ADMIN_ALLOW_LOCAL_MUTATIONS?: string };
   Variables: { user: AccountUser };
 };
 
@@ -35,7 +35,7 @@ async function passwordDigest(password: string, salt: string) {
   );
   return hex(new Uint8Array(bits));
 }
-async function hashPassword(password: string) {
+export async function hashPassword(password: string) {
   const salt = randomHex(16);
   return `pbkdf2-sha256$${salt}$${await passwordDigest(password, salt)}`;
 }
@@ -123,7 +123,7 @@ async function register(c: Context<AccountEnv>, requireName = false) {
 accounts.post('/auth/register', c => register(c));
 accounts.post('/legacy/express/auth/register', c => register(c, true));
 
-async function login(c: Context<AccountEnv>) {
+export async function login(c: Context<AccountEnv>, adminOnly = false) {
   const data = await jsonObject(c);
   const rawIdentifier = data?.phone ?? data?.email ?? data?.username;
   const phone = cleanPhone(rawIdentifier);
@@ -137,7 +137,7 @@ async function login(c: Context<AccountEnv>) {
   ).bind(phoneIsValid(phone) ? phone : null, emailIsValid(email) ? email : null).first<AccountUser & { password_hash: string }>();
   const unusedPassword = 'pbkdf2-sha256$' + '0'.repeat(32) + '$' + '0'.repeat(64);
   const matches = await verifyPassword(password, user?.password_hash ?? unusedPassword);
-  if (!user || !matches) return c.json({ success: false, message: '账号或密码不正确' }, 401);
+  if (!user || !matches || (adminOnly && user.role !== 'admin')) return c.json({ success: false, message: '账号或密码不正确' }, 401);
   const token = randomHex(32);
   const old = sessionToken(c);
   const now = Math.floor(Date.now() / 1000);
@@ -153,15 +153,16 @@ async function login(c: Context<AccountEnv>) {
   // Legacy API callers use Bearer. Browser V2 can send cookieOnly to omit the raw bearer from JS.
   return c.json({ success: true, message: '登录成功', user: publicUser, ...(data?.cookieOnly === true ? {} : { token }) });
 }
-accounts.post('/auth/login', login);
-accounts.post('/legacy/express/auth/login', login);
+accounts.post('/auth/login', c => login(c));
+accounts.post('/legacy/express/auth/login', c => login(c));
 
-accounts.post('/auth/logout', async c => {
+export async function logout(c: Context<AccountEnv>) {
   const token = sessionToken(c);
   if (token) await c.env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha256(token)).run();
   deleteCookie(c, SESSION_COOKIE, cookieOptions(c));
   return c.json({ success: true });
-});
+}
+accounts.post('/auth/logout', logout);
 accounts.get('/auth/me', requireUser, c => c.json({ success: true, user: c.get('user') }));
 
 const profileFields = [

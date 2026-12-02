@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import { api, message } from './http'
 import { ProfileForm, type Profile } from './profile'
 import { LiveCameraPage, LiveRecordsPage } from './live/page'
+import { AdminPage } from './admin'
+import { PointsPage } from './points'
 import { CoachPage, TrackingPage } from './coach'
 import { NewReport, ReportHistory, ReportDetails } from './reports'
 import './style.css'
@@ -53,13 +55,14 @@ function App() {
   if(path==='/login'||path==='/register')page=<Auth register={path==='/register'}/>
   else if(path==='/'&&!user)page=<section className="hero"><p className="eyebrow">脊安守护 V2</p><h1>看见体态变化，<br/>留下每一次记录。</h1><p>建立档案、做一次三视角照片检测，再回来查看自己的历史报告。</p><div className="actions"><a className="button" href="/register">开始使用</a><a href="/login">已有账号，登录</a></div></section>
   else if(!session)page=<p role="status">正在加载…</p>
-  else if(user&&(path==='/onboarding'||path==='/account/profile'))page=<ProfileForm initial={profile??null}/>
-  else if(user&&path==='/account')page=<section className="panel"><h1>我的账户</h1><p>{user.name}</p><div className="actions"><a href="/account/profile">编辑健康档案</a><button className="secondary" onClick={logout}>退出登录</button></div></section>
+  else if(user&&(['/onboarding','/account/profile','/profile/edit'].includes(path)))page=<ProfileForm initial={profile??null}/>
+  else if(user&&['/account','/profile'].includes(path))page=<section className="panel"><h1>我的账户</h1><p>{user.name}</p><div className="actions"><a href="/account/profile">编辑健康档案</a><button className="secondary" onClick={logout}>退出登录</button></div></section>
   else if(user&&profile&&(path==='/dashboard'||path==='/home')) {
     const h=Number(profile.height),w=Number(profile.weight)
-    page=<><section className="hero compact"><p className="eyebrow">我的健康档案</p><h1>{user.name}，你好</h1><p>{h>0&&w>0?'档案已保存 · BMI '+(w/(h/100)**2).toFixed(1):'档案已保存'}</p><div className="actions"><a className="button" href="/assessments/new">开始三视角检测</a><a href="/account/profile">查看档案</a></div></section><section className="panel"><h2>历史报告</h2><p>每次检测都有独立记录。新检测不会覆盖旧报告。</p><a href="/reports">打开历史报告</a></section></>
+    page=<><section className="hero compact"><p className="eyebrow">我的健康档案</p><h1>{user.name}，你好</h1><p>{h>0&&w>0?'档案已保存 · BMI '+(w/(h/100)**2).toFixed(1):'档案已保存'}</p><p className="muted">分组：{({child:'儿童',teen:'青少年',youth:'青年'} as Record<string,string>)[String(profile.ageGroup)]??'未设置'}{h>0&&w>0?' · '+h+' cm · '+w+' kg':''}</p><div className="actions"><a className="button" href="/assessments/new">开始三视角检测</a><a href="/account/profile">查看档案</a></div></section><section className="panel"><h2>历史报告</h2><p>每次检测都有独立记录。新检测不会覆盖旧报告。</p><a href="/reports">打开历史报告</a></section></>
   }
   else if(user&&profile&&(path==='/assessments/new'||path==='/ai-detect'))page=<NewReport/>
+  else if(user&&profile&&path==='/points')page=<PointsPage/>
   else if(user&&profile&&path==='/reports')page=<ReportHistory/>
   else if(user&&profile&&/^\/reports\/[a-zA-Z0-9_-]+$/.test(path))page=<ReportDetails id={path.split('/')[2]}/>
   else if(user&&profile&&['/coach','/education'].includes(path))page=<CoachPage realTimeHref="/coach/realtime"/>
@@ -71,8 +74,17 @@ function App() {
   else if(user&&profile)page=<section className="panel"><h1>找不到页面</h1><a href="/dashboard">返回首页</a></section>
   else page=<p>正在转到下一步…</p>
   return <><header className="top"><a className="brand" href={user?'/dashboard':'/'}><span>脊</span>脊安守护 <small>V2</small></a>
-    {user?<nav aria-label="主导航"><a href="/dashboard">首页</a><a href="/assessments/new">检测</a><a href="/reports">报告</a><a href="/coach">教练</a><a href="/tracking">追踪</a><a href="/account">我的</a></nav>:<nav aria-label="账户导航"><a href="/login">登录</a><a href="/register">注册</a></nav>}</header>
+    {user?<nav aria-label="主导航"><a href="/dashboard">首页</a><a href="/assessments/new">检测</a><a href="/reports">报告</a><a href="/coach">教练</a><a href="/tracking">追踪</a><a href="/points">积分</a><a href="/account">我的</a></nav>:<nav aria-label="账户导航"><a href="/login">登录</a><a href="/register">注册</a></nav>}</header>
     <main>{error?<section className="panel"><p role="alert">{error}</p><button onClick={()=>location.reload()}>重新加载</button></section>:page}</main>
     <footer>脊安守护 · 个人体态记录 · 不作为医疗诊断</footer></>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+function SiteAccess(){
+  const [open,setOpen]=useState<boolean>()
+  useEffect(()=>{let active=true;api<{isOpen:boolean}>('/admin/check-site').then(v=>{if(active)setOpen(v.isOpen!==false)},()=>{if(active)setOpen(true)});return()=>{active=false}},[])
+  if(open===undefined)return <main><p role="status">正在检查站点…</p></main>
+  if(!open)return <main><section className="panel"><p className="eyebrow">脊安守护 V2</p><h1>站点维护中</h1><p>暂时无法使用用户端。稍后请刷新重试。</p><div className="actions"><button onClick={()=>location.reload()}>刷新</button><a href="/admin">管理员登录</a></div></section></main>
+  return <App/>
+}
+createRoot(document.getElementById('root')!).render(
+  ['/admin','/admin/login','/admin/dashboard'].includes(path)?<main><AdminPage/></main>:<SiteAccess/>
+)

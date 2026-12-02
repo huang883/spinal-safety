@@ -4,7 +4,7 @@ import { reportChanges, reportMetrics, suggestionLines } from './report-format'
 import type { View, PostureAnalysis } from './photo/scoring'
 import type { analyzePhotos } from './photo'
 
-type Report={id:string;overall_score:number;risk_level:'low'|'medium'|'high';created_at:string;analysis_json:string|null;views_json:string|null;algorithm_version:string|null;device_profile:string|null;ai_suggestions:string|null;head_forward_angle:number|null;shoulder_level_diff:number|null;spine_curvature:number|null;pelvis_tilt:number|null}
+type Report={id:string;overall_score:number;assessment_kind?:'regular'|'import';keypoints_data:string|null;risk_level:'low'|'medium'|'high';created_at:string;analysis_json:string|null;views_json:string|null;algorithm_version:string|null;device_profile:string|null;ai_suggestions:string|null;head_forward_angle:number|null;shoulder_level_diff:number|null;spine_curvature:number|null;pelvis_tilt:number|null}
 const viewLabels={front:'正面',side:'侧面',back:'背面'}
 const risk={low:'低风险',medium:'中风险',high:'高风险'}
 const date=(s:string)=>new Date(s).toLocaleString('zh-CN',{hour12:false})
@@ -67,6 +67,8 @@ export function ReportDetails({id}:{id:string}) {
   if(error)return <section className="panel"><h1>无法打开报告</h1><p role="alert">{error}</p><a href="/reports">返回历史报告</a></section>
   if(!report)return <p role="status">正在打开报告…</p>
   const analysis=parse<PostureAnalysis>(report.analysis_json), views=parse<Record<View,boolean>>(report.views_json)
+  const entries=analysis?.items??parse<PostureAnalysis['items']>(report.keypoints_data)
+  const items=Array.isArray(entries)?entries.filter(item=>item&&typeof item.name==='string'&&typeof item.value==='number'):[]
   const current=report
   const comparison=reportChanges(report,history)
   const fields=reportMetrics(report)
@@ -85,7 +87,8 @@ export function ReportDetails({id}:{id:string}) {
     <div className="score"><strong>{report.overall_score}</strong> 分 <span>{risk[report.risk_level]}</span></div>
     <p className="muted report-id">记录 ID：<code>{report.id}</code></p>
     {views&&<p>{(Object.keys(viewLabels) as View[]).map(v=>viewLabels[v]+(views[v]?' 已识别':' 未识别')).join(' · ')}</p>}
-    {analysis?.items.length?<><h2>这次检测的结果</h2><ul className="record-list">{analysis.items.map((item,i)=><li key={i}><strong>{item.name}</strong> · {item.description}<small>旧算法项目值：{item.value}{item.angle===undefined?'':' · 角度 '+item.angle+'°'}</small></li>)}</ul></>:null}
+    {report.assessment_kind==='import'&&<p className="muted">这次报告来自旧库。原记录时间：<code>{report.created_at}</code>。旧库未保存可复原的逐点坐标，无法从报告恢复。</p>}
+    {items.length?<><h2>这次检测的结果</h2><ul className="record-list">{items.map((item,i)=><li key={i}><strong>{item.name}</strong> · {typeof item.description==='string'?item.description:''}<small>旧算法项目值：{new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(item.value)}{typeof item.angle!=='number'?'':' · 角度 '+item.angle+'°'}</small></li>)}</ul></>:null}
     <h2>历史报告指标</h2>
     <p className="muted">沿用旧版报告映射；这类历史指标是旧版算法的估算值，不等同于标定后的测量。</p>
     {fields.length?<dl>{fields.map(x=><div key={x.key}><dt>{x.label}</dt><dd>{x.value} {x.unit}</dd><small>{({good:'正常',warning:'需关注',danger:'异常'})[x.status]} · 旧版参考 {x.normal}</small></div>)}</dl>:<p>没有可用的历史指标。</p>}

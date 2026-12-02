@@ -40,3 +40,18 @@ npm run test:browser
 - `/api/legacy/express/auth/{register,login}` 及 `/api/legacy/express/profile`：旧 Express 使用方的迁移入口；新版需重新登录，用户、报告 ID 为不透明字符串
 
 详细状态见 [验收记录](docs/acceptance.md)。体态评分不作为医疗诊断。
+
+## 积分、补测与管理员
+
+- `/points`：积分余额、兑换、订单、流水和补测。
+- `/admin`：管理员登录。商品、订单、补测和站点维护都在后台；没有默认管理员或默认密码。
+- 建立本地管理员：先用普通注册流程创建**专用测试账号**，再在本目录用下列本地命令给这一行授予角色。把示例号码替换成自己的测试账号号码。启动或刷新后通过 `/admin` 登录。
+
+```powershell
+npx wrangler d1 execute spine-v2 --local --command "UPDATE users SET role='admin' WHERE phone='13900000000';"
+```
+
+- 只有回环地址并且本地 `.dev.vars` 明确设置 `ADMIN_ALLOW_LOCAL_MUTATIONS=1`，管理员才能重置密码、删除账号或删除检测。批量清理由管理员先预览、勾选、确认。默认关掉，不要对真实数据执行。
+- 本地商城初始没有上架商品。从后台新建测试商品后，用另外一个测试账号兑换，确认积分、库存、流水和订单一致。不会自动发货。
+- 旧数据兼容的本地演练见 [迁移说明](docs/migration.md)。真实、未脱敏或带凭证的数据库勿导入。
+- 运行迁移回归测试还需要 Python 3。Windows 可以用 `$env:PYTHON = "python"` 指定可执行命令。

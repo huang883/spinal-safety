@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ before(async () => {
   const worker = await build({
     stdin: {
       contents: "import { Hono } from 'hono'; import { accounts } from './src/server/accounts'; const app=new Hono(); app.route('/api',accounts); export default app;",
-      resolveDir: new URL('..', import.meta.url).pathname, loader: 'ts',
+      resolveDir: fileURLToPath(new URL('..', import.meta.url)), loader: 'ts',
     },
     bundle: true, write: false, format: 'esm',
   });

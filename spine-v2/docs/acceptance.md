@@ -31,6 +31,8 @@ flowchart LR
   Browser -->|本地像素| Pose["MediaPipe 0.5 照片实例"]
   Browser -->|可授权摄像头，浏览器处理| Live["独立视频姿态实例"]
   Worker --> DB["D1 本地数据库"]
+  Admin["运营后台"] -->|角色校验| Worker
+  Import["脱敏快照工具"] -->|仅一次性本地副本| DB
   Worker -->|仅派生项；可选服务端配置| AI["DeepSeek 或同逻辑本地回退"]
 ```
 
@@ -67,6 +69,10 @@ flowchart TB
   Coach -->|普通训练与学习| D1
   Auth --> D1
   Motion -->|只写实时训练表| D1
+  UI --> Store[积分/商城/补测]
+  UI --> Ops[后台/站点]
+  Store -->|原子扣库、扣分与流水| D1
+  Ops -->|角色、确认、审计| D1
 ```
 
 ## 实时动作分析
@@ -85,3 +91,38 @@ flowchart TB
 | F5.3 再练习追踪 | 自有历史按同动作、侧别、关节及指标版本过滤，记录详情可重开 |
 
 参考：[AI 反馈教学平台](https://github.com/liuchaoustc94-lab/ai-feedback-teaching-platform) 默认分支，2026-12-02 审阅；仅参考功能与数据流，未直接复制其代码、模型或素材。MediaPipe 依赖来源与授权说明详见 [照片兼容边界](../src/photo/README.md)。
+
+## 积分、商城与补测
+
+- 用户端 `/points`，管理端 `/admin/dashboard?tab=products|orders|makeup`。积分按 UTC 月，第一月 10 分，连续第 n 月 10×n，同月只给一次；中断重新开始。
+- D1 实测同请求幂等、独立请求库存竞争、余额竞争、强制流水失败回滚。核对余额、扣分、库存、用户订单和运营订单；历史订单保存兑换时快照。取消状态保留旧版不自动退款、不自动恢复库存。
+- 补测月初 1–5 日申请、管理员审核、关联本人的检测记录。独立奖励 10 分，只发一次，不修改连续检测月数，并不取消原本正常检测奖励。
+
+## 管理后台与本地历史兼容
+
+- 管理后台入口 `/admin`。实测普通用户无权读取后台；管理员可以查看用户/检测、修改订单、审批补测、维护站点。关闭时用户端维护提示和普通 API 拒绝服务均已验证，后台仍可重新开放。
+- 本地删除、重置密码和异常清理启用前要求本地开关，数据删除还需明确确认；审计写入失败与主操作一起回滚。清理预览展示旧规则，因此可能把合法全零记录列为候选，不应批量盲删。
+- 迁移仅使用构造的旧格式快照和独立 D1 副本。报告 A / B 均可由绑定的本人按原记录映射后的 ID 重开；延续原始时间和零/空，旧逐点不可恢复；另一账号 404。干跑回滚、重复导入和异常回滚通过。尚无用户提供的脱敏真实库，因此不属于真实迁移验收。
+
+## 截图与操作说明
+
+截图来自本地运行的 V2，使用构造测试账号、固定关键点或测试流。它们展示的只是页面与业务结果，不能当作真人体态数据。
+
+1. [检测报告与四周预测](screenshots/01-report.png)：检测后点“查看四周预测”；报告 A/B 按独立 ID 打开。
+2. [数字教练](screenshots/02-coach.png)：从报告“开始训练”进入，点击动作、填写时间再确认打卡。
+3. [实时训练记录](screenshots/03-live.png)：在数字教练主动开摄像头，抓两次有效姿态后保存并刷新。
+4. [积分流水](screenshots/04-points.png)：同月检测两次，仍只有首次加分记录。
+5. [管理端订单](screenshots/05-admin-order.png)：测试兑换后，在后台更新订单状态和备注，再用会员账户核对。
+
+逐行状态见 [51 项功能](feature-acceptance.csv)、[13 项保留边界](preserved-acceptance.csv)、[8 项实时功能](actions-acceptance.csv)。
+
+兼容旧版 API 调用时，先重新登录获取 V2 令牌，不再接受旧 JWT。报告写接口已升级为按幂等 ID 和三视角关键点提交，由 Worker 用保留公式计算，不再信任调用方提交的总分；旧库的预计算记录走受控脱敏导入。报告读接口提供 history/latest/stats 以及按 ID 的详情。
+
+### 回归命令
+
+- `npm run typecheck`：TypeScript 无错误。
+- `npm test`：64 项 Node/Worker 回归通过，含 Python 合成迁移子套件。
+- `npm run build`：客户端和 Worker 均构建通过。
+- `npm run test:browser`：7 项 Chromium 端到端通过。
+- `node tests/migration-d1.mjs`：独立 Wrangler 本地 D1 回读、重复和隔离通过。
+- `node tests/live-metrics-browser.mjs`：模拟流摄像头生命周期通过；`node tests/live-metrics-model-browser.mjs <获授权样例>`：实际 MediaPipe 模型本地视频流通过。

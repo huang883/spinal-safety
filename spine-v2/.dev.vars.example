@@ -1,2 +1,5 @@
 # Optional. Without a key, the legacy fallback is used.
 DEEPSEEK_API_KEY=
+# Optional and local-only: allow admin password reset and deletion with explicit confirmation.
+# Leave disabled unless using a disposable local D1 database.
+ADMIN_ALLOW_LOCAL_MUTATIONS=0
