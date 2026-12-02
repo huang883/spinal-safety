@@ -8,6 +8,7 @@ import { PointsPage } from './points'
 import { CoachPage, TrackingPage } from './coach'
 import { NewReport, ReportHistory, ReportDetails } from './reports'
 import './style.css'
+import './auth-visual.css'
 
 type User={id:string;name:string;role:'user'|'admin'}
 const path=location.pathname.replace(/\/$/,'')||'/'
@@ -21,16 +22,32 @@ function Auth({register}:{register:boolean}) {
       else {await api('/auth/login',{...data,cookieOnly:true});location.assign('/dashboard')}
     }catch(e){setError(message(e));setBusy(false)}
   }
-  return <section className="panel narrow">
-    <p className="eyebrow">个人体态管理</p><h1>{register?'创建账号':'欢迎回来'}</h1>
-    {!register&&new URLSearchParams(location.search).has('registered')&&<p role="status">账号已创建，请登录。</p>}
-    <form onSubmit={submit}>
-      <label>手机号<input name="phone" type="tel" inputMode="tel" autoComplete="username" required pattern="1[3-9][0-9]{9}" placeholder="11 位手机号"/></label>
-      <label>密码<input name="password" type="password" autoComplete={register?'new-password':'current-password'} minLength={6} maxLength={128} required placeholder="至少 6 个字符"/></label>
-      {error&&<p role="alert">{error}</p>}
-      <button disabled={busy}>{busy?'请稍候…':register?'注册':'登录'}</button>
-    </form><p>{register?'已有账号？':'还没有账号？'}<a href={register?'/login':'/register'}>{register?'去登录':'去注册'}</a></p>
-  </section>
+  return <div className="auth-stage">
+    <div className="auth-light" aria-hidden="true">
+      <span className="auth-light__mint"/><span className="auth-light__sky"/><span className="auth-light__warm"/>
+    </div>
+    <section className="auth-card" aria-labelledby="auth-title">
+      <p className="eyebrow">个人体态管理</p><h1 id="auth-title">{register?'创建账号':'欢迎回来'}</h1>
+      <p className="auth-subtitle">{register?'用手机号建立个人体态档案。':'登录后查看检测报告和训练记录。'}</p>
+      {!register&&new URLSearchParams(location.search).has('registered')&&<p role="status">账号已创建，请登录。</p>}
+      <form onSubmit={submit}>
+        <label>手机号<input name="phone" type="tel" inputMode="tel" autoComplete="username" required pattern="1[3-9][0-9]{9}" placeholder="11 位手机号"/></label>
+        <label>密码<input name="password" type="password" autoComplete={register?'new-password':'current-password'} minLength={6} maxLength={128} required placeholder="至少 6 个字符"/></label>
+        {error&&<p role="alert">{error}</p>}
+        <button disabled={busy}>{busy?'请稍候…':register?'注册':'登录'}</button>
+      </form><p className="auth-switch">{register?'已有账号？':'还没有账号？'}<a href={register?'/login':'/register'}>{register?'去登录':'去注册'}</a></p>
+    </section>
+    <aside className="auth-story" aria-label="平台介绍">
+      <p className="auth-kicker"><span/> SPINAL SAFETY / V2</p>
+      <p className="auth-headline">体态变化，<br/>从此有迹可循。</p>
+      <p className="auth-intro">从三视角检测到日常训练，用同一份档案记录自己的变化。</p>
+      <ul className="auth-tasks">
+        <li><span aria-hidden="true">01</span> 三视角检测</li>
+        <li><span aria-hidden="true">02</span> 体态报告</li>
+        <li><span aria-hidden="true">03</span> 数字教练</li>
+      </ul>
+    </aside>
+  </div>
 }
 function App() {
   const [session,setSession]=useState<{user:User|null,profile:Profile|null}>()
@@ -75,7 +92,7 @@ function App() {
   else page=<p>正在转到下一步…</p>
   return <><header className="top"><a className="brand" href={user?'/dashboard':'/'}><span>脊</span>脊安守护 <small>V2</small></a>
     {user?<nav aria-label="主导航"><a href="/dashboard">首页</a><a href="/assessments/new">检测</a><a href="/reports">报告</a><a href="/coach">教练</a><a href="/tracking">追踪</a><a href="/points">积分</a><a href="/account">我的</a></nav>:<nav aria-label="账户导航"><a href="/login">登录</a><a href="/register">注册</a></nav>}</header>
-    <main>{error?<section className="panel"><p role="alert">{error}</p><button onClick={()=>location.reload()}>重新加载</button></section>:page}</main>
+    <main className={!error&&['/login','/register'].includes(path)?'auth-main':undefined}>{error?<section className="panel"><p role="alert">{error}</p><button onClick={()=>location.reload()}>重新加载</button></section>:page}</main>
     <footer>脊安守护 · 个人体态记录 · 不作为医疗诊断</footer></>
 }
 function SiteAccess(){
