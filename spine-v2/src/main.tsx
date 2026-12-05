@@ -9,8 +9,9 @@ import { CoachPage, TrackingPage } from './coach'
 import { NewReport, ReportHistory, ReportDetails } from './reports'
 import {
   Activity, ArrowRight, ArrowUpRight, ChartNoAxesCombined, ChevronRight, ClipboardList,
-  Coins, Eye, EyeOff, House, LockKeyhole, ScanLine, ShieldCheck, Smartphone, UserRound, Video,
+  Cog, Coins, Sprout, Eye, EyeOff, House, LockKeyhole, ScanLine, ShieldCheck, Smartphone, UserRound, Video,
 } from 'lucide-react'
+import logo from './assets/logo.webp'
 import './style.css'
 import './auth-visual.css'
 
@@ -75,8 +76,8 @@ const navigation = [
 
 function Header({signedIn=false, admin=false}:{signedIn?:boolean;admin?:boolean}) {
   return <header className="top">
-    <a className="brand" href={signedIn?'/dashboard':'/'}>
-      <span className="spine-mark" aria-hidden="true"><i/><i/><i/><i/><i/></span>
+    <a className="brand" aria-label="脊安守护首页" href={signedIn?'/dashboard':'/'}>
+      <span className="brand-frame"><img src={logo} alt="" width="1726" height="2022"/></span>
       <span>脊安守护<small>SPINAL SAFETY</small></span>
     </a>
     {signedIn ? <nav className="app-nav" aria-label="主导航">
@@ -85,7 +86,7 @@ function Header({signedIn=false, admin=false}:{signedIn?:boolean;admin?:boolean}
           <Icon aria-hidden="true"/>{label}
         </a>)}
     </nav> : <a className="portal-link" href={admin?'/':'/admin'}>
-      {admin?<House aria-hidden="true"/>:<ShieldCheck aria-hidden="true"/>}
+      {admin?<House aria-hidden="true"/>:<Cog aria-hidden="true"/>}
       {admin?'平台首页':'管理入口'}<ArrowUpRight aria-hidden="true"/>
     </a>}
   </header>
@@ -96,7 +97,7 @@ function Dashboard({user,profile}:{user:User;profile:Profile}) {
   const group=({child:'儿童',teen:'青少年',youth:'青年'} as Record<string,string>)[String(profile.ageGroup)]??'未设置'
   return <>
     <section className="hero dashboard-hero">
-      <p className="eyebrow">我的健康档案</p>
+      <p className="eyebrow"><Sprout aria-hidden="true"/> 我的健康档案</p>
       <h1>{user.name}，你好</h1>
       <p>{h>0&&w>0?'档案已保存 · BMI '+(w/(h/100)**2).toFixed(1):'档案已保存'}</p>
       <p className="muted">{group}{h>0&&w>0?' · '+h+' cm · '+w+' kg':''}</p>
@@ -134,7 +135,7 @@ function App() {
   async function logout(){try{await api('/auth/logout',undefined,'POST');location.assign('/login')}catch(e){setError(message(e))}}
   let page
   if(path==='/login'||path==='/register')page=<Auth register={path==='/register'}/>
-  else if(path==='/'&&!user)page=<section className="hero landing"><p className="eyebrow">个人体态管理</p><h1>看见体态变化，<br/>留下每一次记录。</h1><p>建立档案、做一次三视角照片检测，再回来查看自己的历史报告。</p><div className="actions"><a className="button" href="/register">开始使用</a><a href="/login">已有账号，登录</a></div></section>
+  else if(path==='/'&&!user)page=<section className="hero landing"><p className="eyebrow"><Sprout aria-hidden="true"/> 个人体态管理</p><h1>看见体态变化，<br/>留下每一次记录。</h1><p>建立档案、做一次三视角照片检测，再回来查看自己的历史报告。</p><div className="actions"><a className="button" href="/register">开始使用</a><a href="/login">已有账号，登录</a></div></section>
   else if(!session)page=<p role="status">正在加载…</p>
   else if(user&&(['/onboarding','/account/profile','/profile/edit'].includes(path)))page=<ProfileForm initial={profile??null}/>
   else if(user&&['/account','/profile'].includes(path))page=<section className="hero compact"><h1>我的账户</h1><p>{user.name}</p><div className="actions"><a href="/account/profile">编辑健康档案</a><button className="secondary" onClick={logout}>退出登录</button></div></section>
@@ -159,7 +160,7 @@ function SiteAccess(){
   const [open,setOpen]=useState<boolean>()
   useEffect(()=>{let active=true;api<{isOpen:boolean}>('/admin/check-site').then(v=>{if(active)setOpen(v.isOpen!==false)},()=>{if(active)setOpen(true)});return()=>{active=false}},[])
   if(open===undefined)return <main><p role="status">正在检查站点…</p></main>
-  if(!open)return <main><section className="panel"><p className="eyebrow">脊安守护 V2</p><h1>站点维护中</h1><p>暂时无法使用用户端。稍后请刷新重试。</p><div className="actions"><button onClick={()=>location.reload()}>刷新</button><a href="/admin">管理员登录</a></div></section></main>
+  if(!open)return <><Header/><main><section className="panel"><p className="eyebrow">脊安守护 V2</p><h1>站点维护中</h1><p>暂时无法使用用户端。稍后请刷新重试。</p><div className="actions"><button onClick={()=>location.reload()}>刷新</button><a href="/admin">管理员登录</a></div></section></main></>
   return <App/>
 }
 createRoot(document.getElementById('root')!).render(

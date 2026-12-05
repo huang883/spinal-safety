@@ -37,7 +37,7 @@ function Spark({values,label,min=0,max=180}:{values:(number|null)[];label:string
   path+=(link?' L':' M')+x.toFixed(2)+' '+y.toFixed(2)
   link=true
  }
- return path?<svg className="live-chart" role="img" aria-label={label} viewBox="0 0 300 84" preserveAspectRatio="none"><path d="M0 78H300 M0 6H300" stroke="#caddd4" fill="none"/><path d={path} fill="none" stroke="#126151" strokeWidth="2" vectorEffect="non-scaling-stroke"/></svg>:<p className="muted">当前没有可绘制的有效数据。</p>
+ return path?<svg className="live-chart" role="img" aria-label={label} viewBox="0 0 300 84" preserveAspectRatio="none"><path d="M0 78H300 M0 6H300" stroke="var(--chart-grid)" fill="none"/><path d={path} fill="none" stroke="var(--blue)" strokeWidth="2" vectorEffect="non-scaling-stroke"/></svg>:<p className="muted">当前没有可绘制的有效数据。</p>
 }
 
 export function LiveCameraPage(){
@@ -189,7 +189,7 @@ export function LiveCameraPage(){
    <details><summary>查看所选关节点坐标</summary><p>横向 X 和纵向 Y 为画面比例（0–1，起点为左上角），最近 110 帧。</p><p>横向 X</p><Spark values={xSeries} label="所选关节点横坐标" max={1}/><p>纵向 Y</p><Spark values={ySeries} label="所选关节点纵坐标" max={1}/></details>
    <p className="muted">当前累计 {(progress.totalMs/1000).toFixed(1)} 秒 · 指定关节有效观测 {(progress.observedMs/1000).toFixed(1)} 秒</p>
    {balance&&<section><h3>双髋中点晃动轨迹</h3><p>起点为首个可见双髋中点，使用画面归一化单位，不是物理重心位移。有效观测 {format(balance.observedMs/1000)} 秒，不能解读为站稳时长。</p>
-     <div className="balance-plot">{balance.samples>=2&&origin?<><svg viewBox="-1 -1 2 2" role="img" aria-label="双髋中点归一化轨迹"><path d="M-1 0H1 M0 -1V1" stroke="#caddd4" strokeWidth=".006"/><path fill="none" stroke="#126151" strokeWidth=".012" d={balance.trajectory.map((p,i,a)=>p?(i&&a[i-1]?'L':'M')+(p.x-origin.x)+' '+(p.y-origin.y):'').join(' ')}/></svg><p>最远移动：{balance.maxDisplacement.toFixed(4)}；轨迹长度：{balance.pathLength.toFixed(4)}</p></>:<p>本次没有足够的双髋观测。</p>}</div></section>}
+     <div className="balance-plot">{balance.samples>=2&&origin?<><svg viewBox="-1 -1 2 2" role="img" aria-label="双髋中点归一化轨迹"><path d="M-1 0H1 M0 -1V1" stroke="var(--chart-grid)" strokeWidth=".006"/><path fill="none" stroke="var(--blue)" strokeWidth=".012" d={balance.trajectory.map((p,i,a)=>p?(i&&a[i-1]?'L':'M')+(p.x-origin.x)+' '+(p.y-origin.y):'').join(' ')}/></svg><p>最远移动：{balance.maxDisplacement.toFixed(4)}；轨迹长度：{balance.pathLength.toFixed(4)}</p></>:<p>本次没有足够的双髋观测。</p>}</div></section>}
    <h2>重复动作稳定性</h2>
    <p>可手动标记每段动作。以每段的角度活动范围作比较，每段至少 3 个有效样本，且有效样本占一半以上。至少两段才比较。</p>
    <button disabled={!running||busy||segments.length>=25} className="secondary" onClick={markRange}>{marked===null?'标记开始一段':'结束本段动作'}</button>

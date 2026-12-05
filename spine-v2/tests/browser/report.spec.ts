@@ -1,3 +1,4 @@
+import { checkBrand, checkBrandBytes } from './brand'
 import { test,expect,type Page } from '@playwright/test'
 import { randomInt } from 'node:crypto'
 import { Buffer } from 'node:buffer'
@@ -70,6 +71,7 @@ test('真实注册、档案、两次检测记录和按 ID 回读；固定姿态�
  await page.getByRole('button',{name:'查看四周预测'}).click()
  await expect(page.getByRole('heading',{name:'未来四周'})).toBeVisible()
  await expect(page.getByText('第 4 周：')).toBeVisible()
+ await checkBrand(page)
  await evidence(page,'01-report')
  await page.evaluate(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}))
  await page.getByRole('button',{name:'分享报告摘要'}).click()
@@ -169,6 +171,7 @@ test('实时训练从摄像头流替身抓取前后测，按记录重开；不�
  await page.reload()
  await expect(page.getByText(/左侧膝角：前测/)).toBeVisible()
  await expect(page.getByText(/当前指标的首次记录/)).toBeVisible()
+ await checkBrand(page)
  await evidence(page,'03-live')
  const savedUrl=page.url()
  const compared=await page.request.post('/api/live/trainings',{data:{
@@ -237,6 +240,11 @@ test('管理员与会员端对账：新增商品、兑换、更新订单备注�
   await staff.getByLabel('管理员密码').fill(password)
   await staff.getByRole('button',{name:'进入管理后台'}).click()
   await expect(staff.getByRole('heading',{name:'管理后台'})).toBeVisible()
+  for (const tab of ['overview','users','reports','products','orders','makeup','site']) {
+    await staff.goto('/admin/dashboard?tab='+tab)
+    await expect(staff.getByRole('heading',{name:'管理后台'})).toBeVisible()
+    await checkBrand(staff,tab==='overview'?'admin':undefined)
+  }
   await staff.getByRole('link',{name:'商品',exact:true}).click()
   await staff.getByRole('button',{name:'新建商品'}).click()
   await staff.getByLabel('商品名称').fill(product)
@@ -273,6 +281,7 @@ test('管理员与会员端对账：新增商品、兑换、更新订单备注�
   await expect(staff.getByText('站点状态：维护关闭')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading',{name:'站点维护中'})).toBeVisible()
+  await checkBrand(page)
   await staff.getByRole('button',{name:'恢复开放'}).click()
   await expect(staff.getByText('站点状态：开放')).toBeVisible()
   await page.reload()
@@ -281,5 +290,26 @@ test('管理员与会员端对账：新增商品、兑换、更新订单备注�
   const state=await staff.request.get('/api/admin/check-site').then(x=>x.json()).catch(()=>null)
   if(state?.isOpen===false)await staff.request.post('/api/admin/site-status',{data:{status:'open'}})
   await staff.close()
+ }
+})
+
+test('原图与标签图标一致，访客、建档和会员页面在桌面和手机宽度下保持比例',async({page})=>{
+ test.setTimeout(90000)
+ for(const route of ['/','/login','/register','/admin/login']){
+   await page.goto(route)
+   await expect(page.locator('main h1').first()).toBeVisible()
+   await checkBrand(page,route==='/admin/login'?'admin-login':undefined)
+ }
+ await checkBrandBytes(page)
+ await signUp(page,phone())
+ await expect(page).toHaveURL('/onboarding')
+ await checkBrand(page)
+ await profile(page)
+ for(const route of ['/dashboard','/assessments/new','/reports','/coach','/coach/realtime',
+   '/coach/realtime/records','/tracking','/points','/account','/account/profile']){
+   await page.goto(route)
+   await expect(page.locator('main h1').first()).toBeVisible()
+   await expect(page).toHaveURL(route)
+   await checkBrand(page, route==='/dashboard'?'dashboard':undefined)
  }
 })

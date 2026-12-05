@@ -56,7 +56,7 @@ function draw(canvas:HTMLCanvasElement|null, frame:PoseFrame) {
   for(const [i,label] of [[11,'L'],[12,'R']] as const){
     const p=frame.landmarks[i]
     if(!usableLandmark(p))continue
-    ctx.fillStyle=i===11?'#9affea':'#ffe099';ctx.strokeStyle='#101827'
+    ctx.fillStyle=i===11?'#9affea':'#bef887';ctx.strokeStyle='#101827'
     ctx.strokeText(label,px(p)+4,py(p)-5);ctx.fillText(label,px(p)+4,py(p)-5)
   }
 }

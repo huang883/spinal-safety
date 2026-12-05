@@ -20,7 +20,7 @@ function AdminLogin(){
   try{await api(path('/login'),{[account.includes('@')?'email':'phone']:account,password:data.get('password'),cookieOnly:true});location.assign('/admin/dashboard')}
   catch(e){setError(message(e));setBusy(false)}
  }
- return <section className="panel narrow"><p className="eyebrow">运营端</p><h1>管理员登录</h1><p>使用明确授予管理员角色的账号。系统没有默认管理员密码。</p>
+ return <section className="panel narrow admin-login"><p className="eyebrow">运营端</p><h1>管理员登录</h1><p>使用明确授予管理员角色的账号。系统没有默认管理员密码。</p>
   <form onSubmit={submit}><label>管理员手机号或邮箱<input name="account" autoComplete="username" required/></label><label>管理员密码<input name="password" type="password" autoComplete="current-password" required/></label>{error&&<p role="alert">{error}</p>}<button disabled={busy}>进入管理后台</button></form>
  </section>
 }
