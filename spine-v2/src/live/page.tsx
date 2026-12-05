@@ -1,3 +1,4 @@
+import { Video } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { openCamera } from './camera'
 import { analyzeFrame, summarizeBalance, summarizeRepetitions, MAX_OBSERVATION_GAP_MS, type PoseFrame } from './metrics'
@@ -159,13 +160,24 @@ export function LiveCameraPage(){
    {exercise==='balance'&&<><div className="grid">
     <label>支撑侧（自行选择）<select disabled={locked} value={support} onChange={e=>setSupport(e.target.value as Side)}><option value="left">左脚</option><option value="right">右脚</option></select></label>
     <label>视觉条件（自行选择）<select disabled={locked} value={vision} onChange={e=>setVision(e.target.value as 'open'|'closed')}><option value="open">睁眼</option><option value="closed">闭眼</option></select></label></div><p className="muted">系统只测可见画面，不判定站稳。练习时请确保环境安全；无法安全站立时不要尝试。</p></>}
-   <div className="camera-box">
-    <video ref={video} playsInline autoPlay muted aria-label="实时摄像头预览"/>
-    <canvas ref={canvas} aria-hidden="true"/>
+   <div className="capture-layout">
+    <div className="camera-box">
+      <video ref={video} playsInline autoPlay muted aria-label="实时摄像头预览"/>
+      <canvas ref={canvas} aria-hidden="true"/>
+      {!running&&<div className="camera-idle" role="status"><Video aria-hidden="true"/>{cameraStatus}</div>}
+    </div>
+    <section className="capture-actions">
+      <h2>前后测对比</h2>
+      {running&&<p role="status">{cameraStatus}</p>}
+      {error&&<p role="alert">{error}</p>}
+      <div className="actions"><button disabled={running||busy} onClick={start}>{before||after?'重新采集并清空前后测':'开启摄像头'}</button><button disabled={!running} className="secondary" onClick={end}>停止摄像头</button></div>
+      <p className="current-angle">{metricTitle(side,joint)} · {derived?.angles[selected]==null?'暂不可测':format(derived.angles[selected]!)+'°'}</p>
+      <div className="actions"><button disabled={!running||busy} onClick={()=>capture('before')}>抓取前测</button><button disabled={!running||!before||busy} className="secondary" onClick={()=>capture('after')}>抓取后测</button></div>
+      <p>{metricTitle(side,joint)}：前测 {before?format(before.value)+'°':'未抓取'} · 后测 {after?format(after.value)+'°':'未抓取'}{before&&after?' · 后测减前测 '+signed(after.value-before.value)+'°':''}</p>
+      <p className="muted">角度变化只表示两次观测不同，不等于动作改善。</p>
+      <div className="actions"><button disabled={!before||!after||busy} onClick={save}>{busy?'正在保存…':'保存实时训练'}</button></div>
+    </section>
    </div>
-   <p role="status">{cameraStatus}</p>
-   {error&&<p role="alert">{error}</p>}
-   <div className="actions"><button disabled={running||busy} onClick={start}>{before||after?'重新采集并清空前后测':'开启摄像头'}</button><button disabled={!running} className="secondary" onClick={end}>停止摄像头</button></div>
    <h2>实时姿态控制和关节点轨迹</h2>
    <p className="muted">画面坐标的二维角度，不能代替临床三维测量。遮挡的关节单独显示不可测。</p>
    <div className="live-metrics">{(['left','right'] as Side[]).flatMap(s=>(['knee','hip','elbow'] as Joint[]).map(j=>{
@@ -178,16 +190,11 @@ export function LiveCameraPage(){
    <p className="muted">当前累计 {(progress.totalMs/1000).toFixed(1)} 秒 · 指定关节有效观测 {(progress.observedMs/1000).toFixed(1)} 秒</p>
    {balance&&<section><h3>双髋中点晃动轨迹</h3><p>起点为首个可见双髋中点，使用画面归一化单位，不是物理重心位移。有效观测 {format(balance.observedMs/1000)} 秒，不能解读为站稳时长。</p>
      <div className="balance-plot">{balance.samples>=2&&origin?<><svg viewBox="-1 -1 2 2" role="img" aria-label="双髋中点归一化轨迹"><path d="M-1 0H1 M0 -1V1" stroke="#caddd4" strokeWidth=".006"/><path fill="none" stroke="#126151" strokeWidth=".012" d={balance.trajectory.map((p,i,a)=>p?(i&&a[i-1]?'L':'M')+(p.x-origin.x)+' '+(p.y-origin.y):'').join(' ')}/></svg><p>最远移动：{balance.maxDisplacement.toFixed(4)}；轨迹长度：{balance.pathLength.toFixed(4)}</p></>:<p>本次没有足够的双髋观测。</p>}</div></section>}
-   <h2>前后测对比</h2>
-   <div className="actions"><button disabled={!running||busy} onClick={()=>capture('before')}>抓取前测</button><button disabled={!running||!before||busy} className="secondary" onClick={()=>capture('after')}>抓取后测</button></div>
-   <p>{metricTitle(side,joint)}：前测 {before?format(before.value)+'°':'未抓取'} · 后测 {after?format(after.value)+'°':'未抓取'}{before&&after?' · 后测减前测 '+signed(after.value-before.value)+'°':''}</p>
-   <p className="muted">角度变化只表示两次观测不同，不等于动作改善。</p>
    <h2>重复动作稳定性</h2>
    <p>可手动标记每段动作。以每段的角度活动范围作比较，每段至少 3 个有效样本，且有效样本占一半以上。至少两段才比较。</p>
    <button disabled={!running||busy||segments.length>=25} className="secondary" onClick={markRange}>{marked===null?'标记开始一段':'结束本段动作'}</button>
    {repeats.length>0&&<ul>{repeats.map((r,i)=><li key={i}>第 {i+1} 段：活动范围 {format(r.max-r.min)}°（{r.samples} 个有效样本）</li>)}</ul>}
    {repeats.length>=2&&<p>各段活动范围最大差：{format(Math.max(...repeats.map(r=>r.max-r.min))-Math.min(...repeats.map(r=>r.max-r.min)))}°</p>}
-   <div className="actions"><button disabled={!before||!after||busy} onClick={save}>{busy?'正在保存…':'保存实时训练'}</button></div>
   </section>
  </>
 }

@@ -7,6 +7,10 @@ import { AdminPage } from './admin'
 import { PointsPage } from './points'
 import { CoachPage, TrackingPage } from './coach'
 import { NewReport, ReportHistory, ReportDetails } from './reports'
+import {
+  Activity, ArrowRight, ArrowUpRight, ChartNoAxesCombined, ChevronRight, ClipboardList,
+  Coins, Eye, EyeOff, House, LockKeyhole, ScanLine, ShieldCheck, Smartphone, UserRound, Video,
+} from 'lucide-react'
 import './style.css'
 import './auth-visual.css'
 
@@ -14,6 +18,7 @@ type User={id:string;name:string;role:'user'|'admin'}
 const path=location.pathname.replace(/\/$/,'')||'/'
 function Auth({register}:{register:boolean}) {
   const [error,setError]=useState(''),[busy,setBusy]=useState(false)
+  const [showPassword,setShowPassword]=useState(false)
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();setError('');setBusy(true)
     const data=Object.fromEntries(new FormData(e.currentTarget))
@@ -23,32 +28,91 @@ function Auth({register}:{register:boolean}) {
     }catch(e){setError(message(e));setBusy(false)}
   }
   return <div className="auth-stage">
-    <div className="auth-light" aria-hidden="true">
-      <span className="auth-light__mint"/><span className="auth-light__sky"/><span className="auth-light__warm"/>
-    </div>
+    <div className="auth-light" aria-hidden="true"><span/></div>
     <section className="auth-card" aria-labelledby="auth-title">
-      <p className="eyebrow">个人体态管理</p><h1 id="auth-title">{register?'创建账号':'欢迎回来'}</h1>
-      <p className="auth-subtitle">{register?'用手机号建立个人体态档案。':'登录后查看检测报告和训练记录。'}</p>
+      <h1 id="auth-title">{register?'创建账号':'欢迎回来'}</h1>
+      <p className="auth-subtitle">{register?'用手机号建立个人体态档案':'登录后查看检测报告和训练记录'}</p>
       {!register&&new URLSearchParams(location.search).has('registered')&&<p role="status">账号已创建，请登录。</p>}
       <form onSubmit={submit}>
-        <label>手机号<input name="phone" type="tel" inputMode="tel" autoComplete="username" required pattern="1[3-9][0-9]{9}" placeholder="11 位手机号"/></label>
-        <label>密码<input name="password" type="password" autoComplete={register?'new-password':'current-password'} minLength={6} maxLength={128} required placeholder="至少 6 个字符"/></label>
+        <label htmlFor="phone">手机号</label>
+        <div className="auth-field">
+          <Smartphone aria-hidden="true"/>
+          <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="username" required pattern="1[3-9][0-9]{9}" placeholder="请输入手机号"/>
+        </div>
+        <label htmlFor="password">密码</label>
+        <div className="auth-field">
+          <LockKeyhole aria-hidden="true"/>
+          <input id="password" name="password" type={showPassword?'text':'password'} autoComplete={register?'new-password':'current-password'} minLength={6} maxLength={128} required placeholder={register?'至少 6 个字符':'请输入密码'}/>
+          <button type="button" className="reveal" aria-controls="password" aria-label={showPassword?'隐藏输入内容':'显示输入内容'} onClick={()=>setShowPassword(!showPassword)}>
+            {showPassword?<EyeOff aria-hidden="true"/>:<Eye aria-hidden="true"/>}
+          </button>
+        </div>
         {error&&<p role="alert">{error}</p>}
-        <button disabled={busy}>{busy?'请稍候…':register?'注册':'登录'}</button>
-      </form><p className="auth-switch">{register?'已有账号？':'还没有账号？'}<a href={register?'/login':'/register'}>{register?'去登录':'去注册'}</a></p>
+        <button className="auth-submit" disabled={busy}>{busy?'请稍候…':register?'注册':'登录'}<ArrowRight aria-hidden="true"/></button>
+      </form>
+      <p className="auth-switch">{register?'已有账号？':'还没有账号？'}<a href={register?'/login':'/register'}>{register?'去登录':'去注册'}<ChevronRight aria-hidden="true"/></a></p>
     </section>
     <aside className="auth-story" aria-label="平台介绍">
-      <p className="auth-kicker"><span/> SPINAL SAFETY / V2</p>
-      <p className="auth-headline">体态变化，<br/>从此有迹可循。</p>
-      <p className="auth-intro">从三视角检测到日常训练，用同一份档案记录自己的变化。</p>
+      <p className="auth-headline">体态变化<br/><span>有迹可循</span></p>
       <ul className="auth-tasks">
-        <li><span aria-hidden="true">01</span> 三视角检测</li>
-        <li><span aria-hidden="true">02</span> 体态报告</li>
-        <li><span aria-hidden="true">03</span> 数字教练</li>
+        <li><ScanLine aria-hidden="true"/>三视角检测</li>
+        <li><ClipboardList aria-hidden="true"/>体态报告</li>
+        <li><Activity aria-hidden="true"/>数字教练</li>
       </ul>
     </aside>
   </div>
 }
+
+const navigation = [
+  {href:'/dashboard', label:'首页', icon:House, active:['/dashboard','/home']},
+  {href:'/assessments/new', label:'检测', icon:ScanLine, active:['/assessments','/ai-detect']},
+  {href:'/reports', label:'报告', icon:ClipboardList, active:['/reports','/report','/health-report']},
+  {href:'/coach', label:'教练', icon:Activity, active:['/coach','/education']},
+  {href:'/tracking', label:'追踪', icon:ChartNoAxesCombined, active:['/tracking','/data-tracking']},
+  {href:'/points', label:'积分', icon:Coins, active:['/points']},
+  {href:'/account', label:'我的', icon:UserRound, active:['/account','/profile','/onboarding']},
+]
+
+function Header({signedIn=false, admin=false}:{signedIn?:boolean;admin?:boolean}) {
+  return <header className="top">
+    <a className="brand" href={signedIn?'/dashboard':'/'}>
+      <span className="spine-mark" aria-hidden="true"><i/><i/><i/><i/><i/></span>
+      <span>脊安守护<small>SPINAL SAFETY</small></span>
+    </a>
+    {signedIn ? <nav className="app-nav" aria-label="主导航">
+      {navigation.map(({href,label,icon:Icon,active})=>
+        <a key={href} href={href} aria-current={active.includes('/'+path.split('/')[1])?'page':undefined}>
+          <Icon aria-hidden="true"/>{label}
+        </a>)}
+    </nav> : <a className="portal-link" href={admin?'/':'/admin'}>
+      {admin?<House aria-hidden="true"/>:<ShieldCheck aria-hidden="true"/>}
+      {admin?'平台首页':'管理入口'}<ArrowUpRight aria-hidden="true"/>
+    </a>}
+  </header>
+}
+
+function Dashboard({user,profile}:{user:User;profile:Profile}) {
+  const h=Number(profile.height), w=Number(profile.weight)
+  const group=({child:'儿童',teen:'青少年',youth:'青年'} as Record<string,string>)[String(profile.ageGroup)]??'未设置'
+  return <>
+    <section className="hero dashboard-hero">
+      <p className="eyebrow">我的健康档案</p>
+      <h1>{user.name}，你好</h1>
+      <p>{h>0&&w>0?'档案已保存 · BMI '+(w/(h/100)**2).toFixed(1):'档案已保存'}</p>
+      <p className="muted">{group}{h>0&&w>0?' · '+h+' cm · '+w+' kg':''}</p>
+      <div className="actions">
+        <a className="button" href="/assessments/new"><ScanLine aria-hidden="true"/>开始三视角检测</a>
+        <a href="/account/profile">查看档案 <ChevronRight aria-hidden="true"/></a>
+      </div>
+    </section>
+    <div className="dashboard-links">
+      <a href="/reports"><ClipboardList aria-hidden="true"/><span><strong>历史报告</strong>查看历次评分与建议</span><ArrowUpRight aria-hidden="true"/></a>
+      <a href="/coach"><Activity aria-hidden="true"/><span><strong>数字教练</strong>查看训练计划并打卡</span><ArrowUpRight aria-hidden="true"/></a>
+      <a href="/coach/realtime"><Video aria-hidden="true"/><span><strong>实时动作分析</strong>比较练习前后的姿态</span><ArrowUpRight aria-hidden="true"/></a>
+    </div>
+  </>
+}
+
 function App() {
   const [session,setSession]=useState<{user:User|null,profile:Profile|null}>()
   const [error,setError]=useState('')
@@ -70,14 +134,11 @@ function App() {
   async function logout(){try{await api('/auth/logout',undefined,'POST');location.assign('/login')}catch(e){setError(message(e))}}
   let page
   if(path==='/login'||path==='/register')page=<Auth register={path==='/register'}/>
-  else if(path==='/'&&!user)page=<section className="hero"><p className="eyebrow">脊安守护 V2</p><h1>看见体态变化，<br/>留下每一次记录。</h1><p>建立档案、做一次三视角照片检测，再回来查看自己的历史报告。</p><div className="actions"><a className="button" href="/register">开始使用</a><a href="/login">已有账号，登录</a></div></section>
+  else if(path==='/'&&!user)page=<section className="hero landing"><p className="eyebrow">个人体态管理</p><h1>看见体态变化，<br/>留下每一次记录。</h1><p>建立档案、做一次三视角照片检测，再回来查看自己的历史报告。</p><div className="actions"><a className="button" href="/register">开始使用</a><a href="/login">已有账号，登录</a></div></section>
   else if(!session)page=<p role="status">正在加载…</p>
   else if(user&&(['/onboarding','/account/profile','/profile/edit'].includes(path)))page=<ProfileForm initial={profile??null}/>
-  else if(user&&['/account','/profile'].includes(path))page=<section className="panel"><h1>我的账户</h1><p>{user.name}</p><div className="actions"><a href="/account/profile">编辑健康档案</a><button className="secondary" onClick={logout}>退出登录</button></div></section>
-  else if(user&&profile&&(path==='/dashboard'||path==='/home')) {
-    const h=Number(profile.height),w=Number(profile.weight)
-    page=<><section className="hero compact"><p className="eyebrow">我的健康档案</p><h1>{user.name}，你好</h1><p>{h>0&&w>0?'档案已保存 · BMI '+(w/(h/100)**2).toFixed(1):'档案已保存'}</p><p className="muted">分组：{({child:'儿童',teen:'青少年',youth:'青年'} as Record<string,string>)[String(profile.ageGroup)]??'未设置'}{h>0&&w>0?' · '+h+' cm · '+w+' kg':''}</p><div className="actions"><a className="button" href="/assessments/new">开始三视角检测</a><a href="/account/profile">查看档案</a></div></section><section className="panel"><h2>历史报告</h2><p>每次检测都有独立记录。新检测不会覆盖旧报告。</p><a href="/reports">打开历史报告</a></section></>
-  }
+  else if(user&&['/account','/profile'].includes(path))page=<section className="hero compact"><h1>我的账户</h1><p>{user.name}</p><div className="actions"><a href="/account/profile">编辑健康档案</a><button className="secondary" onClick={logout}>退出登录</button></div></section>
+  else if(user&&profile&&(path==='/dashboard'||path==='/home'))page=<Dashboard user={user} profile={profile}/>
   else if(user&&profile&&(path==='/assessments/new'||path==='/ai-detect'))page=<NewReport/>
   else if(user&&profile&&path==='/points')page=<PointsPage/>
   else if(user&&profile&&path==='/reports')page=<ReportHistory/>
@@ -90,10 +151,9 @@ function App() {
   else if(user&&profile&&['/health-report','/report'].includes(path))page=<ReportHistory/>
   else if(user&&profile)page=<section className="panel"><h1>找不到页面</h1><a href="/dashboard">返回首页</a></section>
   else page=<p>正在转到下一步…</p>
-  return <><header className="top"><a className="brand" href={user?'/dashboard':'/'}><span>脊</span>脊安守护 <small>V2</small></a>
-    {user?<nav aria-label="主导航"><a href="/dashboard">首页</a><a href="/assessments/new">检测</a><a href="/reports">报告</a><a href="/coach">教练</a><a href="/tracking">追踪</a><a href="/points">积分</a><a href="/account">我的</a></nav>:<nav aria-label="账户导航"><a href="/login">登录</a><a href="/register">注册</a></nav>}</header>
+  return <><Header signedIn={!!user}/>
     <main className={!error&&['/login','/register'].includes(path)?'auth-main':undefined}>{error?<section className="panel"><p role="alert">{error}</p><button onClick={()=>location.reload()}>重新加载</button></section>:page}</main>
-    <footer>脊安守护 · 个人体态记录 · 不作为医疗诊断</footer></>
+    <footer><ShieldCheck aria-hidden="true"/>体态评分仅供参考，不作为医疗诊断</footer></>
 }
 function SiteAccess(){
   const [open,setOpen]=useState<boolean>()
@@ -103,5 +163,5 @@ function SiteAccess(){
   return <App/>
 }
 createRoot(document.getElementById('root')!).render(
-  ['/admin','/admin/login','/admin/dashboard'].includes(path)?<main><AdminPage/></main>:<SiteAccess/>
+  ['/admin','/admin/login','/admin/dashboard'].includes(path)?<><Header admin/><main className="admin-main"><AdminPage/></main></>:<SiteAccess/>
 )

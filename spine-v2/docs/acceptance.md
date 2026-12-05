@@ -106,7 +106,7 @@ flowchart TB
 
 ## 截图与操作说明
 
-截图来自本地运行的 V2，使用构造测试账号、固定关键点或测试流。它们展示的只是页面与业务结果，不能当作真人体态数据。
+以下截图保留自玻璃拟态改版前的 V2，使用构造测试账号、固定关键点或测试流。它们展示的只是页面与业务结果，不能当作真人体态数据。
 
 1. [检测报告与四周预测](screenshots/01-report.png)：检测后点“查看四周预测”；报告 A/B 按独立 ID 打开。
 2. [数字教练](screenshots/02-coach.png)：从报告“开始训练”进入，点击动作、填写时间再确认打卡。
@@ -123,6 +123,13 @@ flowchart TB
 - `npm run typecheck`：TypeScript 无错误。
 - `npm test`：64 项 Node/Worker 回归通过，含 Python 合成迁移子套件。
 - `npm run build`：客户端和 Worker 均构建通过。
-- `npm run test:browser`：7 项 Chromium 端到端通过。
+- `npm run test:browser`：9 项 Chromium 端到端通过，含桌面和手机账号页。
 - `node tests/migration-d1.mjs`：独立 Wrangler 本地 D1 回读、重复和隔离通过。
 - `node tests/live-metrics-browser.mjs`：模拟流摄像头生命周期通过；`node tests/live-metrics-model-browser.mjs <获授权样例>`：实际 MediaPipe 模型本地视频流通过。
+
+
+### 玻璃拟态改版复验
+
+从 `6e6ea24` 新建分支。类型检查、构建、64 项自动测试和上述 9 项浏览器回归通过。另在隔离环境检查了首页、检测、实时分析、教练、报告、积分和我的页面在 360、390、768、830、950 和 1280 像素宽度下的水平溢出。账号页测试增加密码显隐检查，报告测试增加三张缩略图检查。
+
+本轮摄像头使用测试流。实体摄像头、真实照片新旧关键点一致性、在线 DeepSeek 和真实旧库迁移仍待验收。上面的独立迁移和实际模型视频回放记录属于此前的验收。界面实现见 [玻璃拟态界面](账号入口光效.md)。

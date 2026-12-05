@@ -51,6 +51,7 @@ async function assess(page:Page,tilt:boolean){
  await page.goto('/assessments/new')
  for(const label of ['正面照片','侧面照片','背面照片'])
    await page.getByLabel(label,{exact:true}).setInputFiles({name:'fixed-test-only.png',mimeType:'image/png',buffer:sample})
+ await expect(page.locator('.upload img')).toHaveCount(3)
  await page.getByRole('checkbox').check()
  await page.getByRole('button',{name:'开始识别并保存'}).click()
  await expect(page.getByRole('heading',{name:'体态报告'})).toBeVisible({timeout:20000})
