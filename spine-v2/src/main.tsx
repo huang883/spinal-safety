@@ -11,6 +11,7 @@ import {
   Activity, ArrowRight, ArrowUpRight, ChartNoAxesCombined, ChevronRight, ClipboardList,
   Cog, Coins, Sprout, Eye, EyeOff, House, LockKeyhole, ScanLine, ShieldCheck, Smartphone, UserRound, Video,
 } from 'lucide-react'
+import { AnatomyBackdrop } from './AnatomyBackdrop'
 import logo from './assets/logo.webp'
 import './style.css'
 import './auth-visual.css'
@@ -54,6 +55,7 @@ function Auth({register}:{register:boolean}) {
       <p className="auth-switch">{register?'已有账号？':'还没有账号？'}<a href={register?'/login':'/register'}>{register?'去登录':'去注册'}<ChevronRight aria-hidden="true"/></a></p>
     </section>
     <aside className="auth-story" aria-label="平台介绍">
+      <AnatomyBackdrop/>
       <p className="auth-headline">体态变化<br/><span>有迹可循</span></p>
       <ul className="auth-tasks">
         <li><ScanLine aria-hidden="true"/>三视角检测</li>
