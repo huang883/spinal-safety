@@ -69,7 +69,26 @@ function message(err:unknown) {
   return err instanceof Error?err.message:'摄像头启动失败，请检查权限或重试。'
 }
 
-export function openCamera(video:HTMLVideoElement,canvas:HTMLCanvasElement|null,callbacks:Callbacks) {
+export function openCamera(video:HTMLVideoElement,canvas:HTMLCanvasElement|null,callbacks:Callbacks,shoulders:SVGSVGElement|null=null) {
+  // Render estimated shoulder centers on a separate SVG layer, aligned to the contained video.
+  const markers = (['left','right'] as const).map((side,i)=>({
+    element: shoulders?.querySelector<SVGGElement>(`[data-shoulder="${side}"]`), index: 11+i,
+  }))
+  function updateShoulders(frame?:PoseFrame) {
+    if(!shoulders)return
+    if(frame) {
+      const bounds=`0 0 ${frame.width} ${frame.height}`
+      if(shoulders.getAttribute('viewBox')!==bounds)shoulders.setAttribute('viewBox',bounds)
+    }
+    for(const {element,index} of markers){
+      if(!element)continue
+      const point=frame?.landmarks?.[index]
+      if(frame&&usableLandmark(point)){
+        element.setAttribute('transform',`translate(${point.x*frame.width} ${point.y*frame.height})`)
+        element.removeAttribute('visibility')
+      } else element.setAttribute('visibility','hidden')
+    }
+  }
   let stopped=false,stream:MediaStream|undefined,model:Pose|undefined
   let request:number|undefined, animation:number|undefined, inferenceTimeout:number|undefined
   let previousTime=-1,pending:Promise<void>|undefined, initPending:Promise<void>|undefined
@@ -108,6 +127,7 @@ export function openCamera(video:HTMLVideoElement,canvas:HTMLCanvasElement|null,
       }).catch(()=>{})
     }
     clear()
+    updateShoulders()
   }
   function fail(text:string) {
     if(stopped)return
@@ -117,6 +137,7 @@ export function openCamera(video:HTMLVideoElement,canvas:HTMLCanvasElement|null,
   function displayFrame(frame:PoseFrame) {
     if(stopped)return
     draw(canvas,frame)
+    updateShoulders(frame)
     publishStatus(frame.landmarks?'active':'waiting-pose',frame.landmarks?undefined:'暂未检测到有效姿态。请让全身进入画面。')
     callbacks.onFrame(frame)
   }
@@ -173,7 +194,7 @@ export function openCamera(video:HTMLVideoElement,canvas:HTMLCanvasElement|null,
       if(stopped)return
       const detector=new Factory({locateFile:file=>assets+file})
       model=detector // a fresh instance, never the shared photo detector
-      detector.setOptions({modelComplexity:0,smoothLandmarks:false,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5})
+      detector.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5})
       detector.onResults(result=>{if(!stopped)callbackForFrame?.(result.poseLandmarks)})
       initPending=detector.initialize()
       let timeout:number|undefined

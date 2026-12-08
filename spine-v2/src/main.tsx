@@ -30,6 +30,7 @@ function Auth({register}:{register:boolean}) {
     }catch(e){setError(message(e));setBusy(false)}
   }
   return <div className="auth-stage">
+    <AnatomyBackdrop/>
     <div className="auth-light" aria-hidden="true"><span/></div>
     <section className="auth-card" aria-labelledby="auth-title">
       <h1 id="auth-title">{register?'创建账号':'欢迎回来'}</h1>
@@ -52,10 +53,9 @@ function Auth({register}:{register:boolean}) {
         {error&&<p role="alert">{error}</p>}
         <button className="auth-submit" disabled={busy}>{busy?'请稍候…':register?'注册':'登录'}<ArrowRight aria-hidden="true"/></button>
       </form>
-      <p className="auth-switch">{register?'已有账号？':'还没有账号？'}<a href={register?'/login':'/register'}>{register?'去登录':'去注册'}<ChevronRight aria-hidden="true"/></a></p>
+      <div className="auth-switch"><p>{register?'已有账号？直接登录即可。':'首次使用？先创建一个账号。'}</p><a className="button secondary" href={register?'/login':'/register'}>{register?'去登录':'去注册'}<ChevronRight aria-hidden="true"/></a></div>
     </section>
     <aside className="auth-story" aria-label="平台介绍">
-      <AnatomyBackdrop/>
       <p className="auth-headline">体态变化<br/><span>有迹可循</span></p>
       <ul className="auth-tasks">
         <li><ScanLine aria-hidden="true"/>三视角检测</li>

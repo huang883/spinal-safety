@@ -123,7 +123,7 @@ export function CoachPage({realTimeHref}:{realTimeHref?:string}={}) {
   }
   const renderCards=(items:Content[])=>items.length
     ? items.map(item=><article key={item.id} className="panel compact"><p className="eyebrow">{contentLabels[item.content_type]??'学习'}</p>
-      <h3><a href={coachHref({contentId:item.id})}>{item.title}</a></h3><p>{item.description??''}</p></article>)
+      <h3>{item.title}</h3><p>{item.description??''}</p><div className="actions"><a href={coachHref({contentId:item.id})} aria-label={`查看${item.title}`}>查看内容</a></div></article>)
     : <p>暂无内容。</p>
   const currentProgress=progress?.data.find(p=>p.content_id===content?.id)
   const planValue=plan?.renderable?plan.plan:null
@@ -143,13 +143,13 @@ export function CoachPage({realTimeHref}:{realTimeHref?:string}={}) {
     </nav></section>
     {error&&<section className="panel" role="alert"><p>{error}</p><a href="/coach">回数字教练</a></section>}
     {requestError&&<p className="panel" role="alert">{requestError}</p>}
-    {status&&<p className="panel" role="status">{status} {status.includes('打卡')&&<a href="/tracking?tab=exercise">查看打卡</a>}</p>}
+    {status&&<div className="panel"><p role="status">{status}</p>{status.includes('打卡')&&<div className="actions"><a href="/tracking?tab=exercise">查看打卡</a></div>}</div>}
     {loading&&<p className="panel" role="status">正在读取…</p>}
     {!loading&&!error&&tab==='recommend'&&<>
       <section className="panel">
         <p className="eyebrow">{recommended?.report?'按所选报告':'无指定报告'}</p>
         <h2>体态训练计划</h2>
-        {recommended?.report?<p>来源：<a href={'/reports/'+encodeURIComponent(recommended.report.id)}>{localDate(recommended.report.created_at)} 的报告</a>。{recommended.problems.length?recommended.problems.map(p=>labels[p]??p).join('、'):'报告没有达到旧版推荐阈值的项目。'}</p>:<p>使用通用方向；也可打开一份<a href="/reports">本人的报告</a>查看针对性推荐。</p>}
+        {recommended?.report?<><p>训练建议根据 {localDate(recommended.report.created_at)} 的体态报告生成。{recommended.problems.length?'建议关注：'+recommended.problems.map(p=>labels[p]??p).join('、')+'。':'报告未发现需要针对性训练的项目。'}</p><div className="actions"><a href={'/reports/'+encodeURIComponent(recommended.report.id)}>查看来源报告</a></div></>:<><p>当前提供通用训练建议。选择一份自己的体态报告，可以查看针对性建议。</p><div className="actions"><a href="/reports">选择体态报告</a></div></>}
         <div className="actions"><button disabled={!!busy} onClick={()=>void createPlan(!!plan)}>{busy==='plan'?'正在生成…':plan?'重新生成训练计划':'生成训练计划'}</button>
         {plan&&<small>计划编号 {plan.id} · {localDate(plan.createdAt)}</small>}</div>
         {plan&&!plan.renderable&&<p role="alert">训练计划响应不完整，暂不能显示动作。可尝试重新生成。</p>}
@@ -162,7 +162,7 @@ export function CoachPage({realTimeHref}:{realTimeHref?:string}={}) {
         <ol>{selected.steps.map((x,i)=><li key={i}>{x}</li>)}</ol><p><strong>动作要点：</strong>{selected.tips}</p>
         <form onSubmit={completeExercise}>
           <label>实际训练时长（分钟）<input key={selected.name} name="minutes" type="number" min="0" max="1440" step="1" required defaultValue={/\d+/.exec(selected.duration)?.[0]??'5'}/></label>
-          <p>默认值沿用旧版从用量取首个数字的规则，不是实测分钟。请核对实际时长再打卡；本记录不会用摄像头核验。</p>
+          <p>预填数字不代表实际分钟数。请填写实际训练时长再打卡；本记录不使用摄像头核验。</p>
           <div className="actions"><button disabled={!!busy}>{busy==='exercise'?'保存中…':'我已完成，保存打卡'}</button><button type="button" className="secondary" disabled={!!busy} onClick={()=>setSelected(undefined)}>关闭动作说明</button></div>
         </form>
       </section>}
@@ -173,14 +173,13 @@ export function CoachPage({realTimeHref}:{realTimeHref?:string}={}) {
       <a href={coachHref({tab:content.content_type})}>返回{contentLabels[content.content_type]??'学习'}</a>
       <h2>{content.title}</h2><p>{content.description}</p>
       {content.content_type==='article'&&content.content_body?.split(/\n+/).map((p,i)=><p key={i}>{p}</p>)}
-      {content.content_type==='video'&&(video?<p><a href={video} target="_blank" rel="noreferrer noopener">在哔哩哔哩打开旧版链接 ↗</a></p>:<p>此视频链接不可用。</p>)}
-      {content.content_type==='video'&&<p>旧版外链的播放状态由第三方决定；打开链接不计作学习完成。</p>}
+      {content.content_type==='video'&&<><p>{video?'视频由第三方平台提供。观看结束后，请在这里确认完成。':'此视频暂不可播放。'}</p>{video&&<div className="actions"><a href={video} target="_blank" rel="noreferrer noopener">在哔哩哔哩观看 ↗</a></div>}</>}
       {content.content_type==='course'?<>
         <p>课程进度：{currentProgress?.progress??0}%。打开链接不计作完成，请在看完后手动确认。</p>
         <ol>{getLessons(content.content_body).map(l=>{
           const url=externalVideo(l.url),done=progress?.lessons.some(p=>p.content_id===content.id&&p.lesson_id===l.id)
-          return <li key={l.id}><p>{l.title} {url?<a href={url} target="_blank" rel="noreferrer noopener">打开外链 ↗</a>:'链接不可用'}</p>
-            <button className="secondary" disabled={!!busy||done} onClick={()=>void completeContent(l)}>{done?'已确认学完':busy===l.id?'保存中…':'确认学完本课'}</button></li>
+          return <li key={l.id}><p>{l.title}{!url&&'（暂不可播放）'}</p><div className="actions">{url&&<a href={url} target="_blank" rel="noreferrer noopener">观看课时 ↗</a>}
+            <button className="secondary" disabled={!!busy||done} onClick={()=>void completeContent(l)}>{done?'已确认学完':busy===l.id?'保存中…':'确认学完本课'}</button></div></li>
         })}</ol></>:<button disabled={!!busy||currentProgress?.completed===1} onClick={()=>void completeContent()}>{currentProgress?.completed===1?'已确认学完':busy==='content'?'保存中…':'我已学完，记录进度'}</button>}
     </section>}
     {!loading&&!error&&tab==='my-progress'&&<section className="panel">
@@ -223,7 +222,7 @@ export function TrackingPage(){
     {dashboard&&tab==='posture'&&<section className="panel"><h2>检测追踪</h2>
       <p>全部 {dashboard.assessment.stats.total} 次已保存检测。{dashboard.trend.message}</p>
       {dashboard.assessment.stats.avg_score!==null&&<p>平均分 {dashboard.assessment.stats.avg_score.toFixed(1)}，最低 {dashboard.assessment.stats.min_score}，最高 {dashboard.assessment.stats.max_score}。</p>}
-      {dashboard.assessment.recent.length?<ul>{dashboard.assessment.recent.map(r=><li key={r.id}><a href={'/reports/'+encodeURIComponent(r.id)}>{localDate(r.created_at)} 的报告</a> · {r.overall_score} 分</li>)}</ul>:<p>暂无检测报告。</p>}<a href="/reports">打开完整报告历史</a></section>}
+      {dashboard.assessment.recent.length?<ul>{dashboard.assessment.recent.map(r=><li key={r.id}><p>{localDate(r.created_at)} 的体态报告，得分 {r.overall_score} 分。</p><div className="actions"><a href={'/reports/'+encodeURIComponent(r.id)}>查看报告</a></div></li>)}</ul>:<p>暂无检测报告。</p>}<a href="/reports">打开完整报告历史</a></section>}
     {stats&&tab==='exercise'&&<section className="panel"><h2>普通训练记录</h2>
       <p>训练 {stats.total_exercises} 次，累计 {stats.total_minutes} 分钟，平均自报完成度 {stats.avg_completion}%，近七天 {stats.weekly_count} 次。</p>
       {stats.type_distribution.length>0&&<p>分类：{stats.type_distribution.map(x=>(x.exercise_type==='posture_correction'?'体态训练':x.exercise_type)+' '+x.count+' 次').join('、')}</p>}

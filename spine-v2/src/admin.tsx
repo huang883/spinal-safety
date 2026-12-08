@@ -116,7 +116,7 @@ export function AdminPage(){
    <button className="secondary" disabled={busy} onClick={()=>{if(window.confirm('删除商品不改动历史订单。确认删除？'))void make(()=>api(path('/products/'+code(p.id)),undefined,'DELETE'),'商品已删除')}}>删除商品</button>
   </div></li>)}</ul>
  </section>}
- {valid==='orders'&&<section className="panel"><h2>订单管理</h2><p>取消沿用旧规则，不自动返还积分或库存。</p>
+ {valid==='orders'&&<section className="panel"><h2>订单管理</h2><p>取消订单后，积分和库存不会自动恢复。</p>
   {data.orders?.map(o=><article className="panel" key={o.id}><h3>{o.productName} × {o.quantity}</h3><p>{orderLabels[o.status]??o.status} · {o.pointsSpent} 分 · {safeTime(o.createdAt)}</p><small>订单 {o.id} · 用户 {o.userId}</small>
    {o.shippingInfo&&<details><summary>展开收货信息</summary><p>{o.shippingInfo.name}，{o.shippingInfo.phone}，{o.shippingInfo.address}{o.shippingInfo.postalCode?'，'+o.shippingInfo.postalCode:''}</p><p>{o.shippingInfo.notes}</p></details>}
    <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void make(()=>api(path('/orders/'+code(o.id)+'/status'),{status:f.get('status'),adminNotes:f.get('notes')},'PUT'),'订单已保存')}}>

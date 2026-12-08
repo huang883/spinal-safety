@@ -5,7 +5,7 @@ export function AnatomyBackdrop() {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const layer = ref.current
-    const region = layer?.parentElement
+    const region = document.documentElement
     if (!layer || !region) return
     const fine = matchMedia('(any-hover: hover) and (any-pointer: fine)')
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
@@ -39,11 +39,12 @@ export function AnatomyBackdrop() {
       clientY = event.clientY
       schedule()
     }
+    function leave(event: PointerEvent) { if (!event.relatedTarget) hide() }
     function reposition() { if (active) schedule() }
     const observer = new ResizeObserver(reposition)
     observer.observe(region)
     region.addEventListener('pointermove', move)
-    region.addEventListener('pointerleave', hide)
+    region.addEventListener('pointerout', leave)
     region.addEventListener('pointercancel', hide)
     window.addEventListener('blur', hide)
     window.addEventListener('scroll', reposition, true)
@@ -52,7 +53,7 @@ export function AnatomyBackdrop() {
       hide()
       observer.disconnect()
       region.removeEventListener('pointermove', move)
-      region.removeEventListener('pointerleave', hide)
+      region.removeEventListener('pointerout', leave)
       region.removeEventListener('pointercancel', hide)
       window.removeEventListener('blur', hide)
       window.removeEventListener('scroll', reposition, true)

@@ -8,6 +8,8 @@ test('图片加载、放大中心、缩放和移出',async({page})=>{
  for(const size of [{width:1280,height:800},{width:1024,height:700}]){
   await page.setViewportSize(size)
   const r=(await art.boundingBox())!
+  expect(r).toEqual({x:0,y:0,...size})
+  expect(await art.evaluate(el=>getComputedStyle(el,'::before').filter)).toBe('blur(3.5px)')
   const x=r.x+r.width*.65,y=r.y+r.height*.53
   await page.mouse.move(x,y)
   await expect(art).toHaveAttribute('data-active','')
@@ -19,6 +21,8 @@ test('图片加载、放大中心、缩放和移出',async({page})=>{
   expect(lens.base).toBe(lens.zoom);expect(lens.transform).toContain('1.85');expect(lens.pointer).toBe('none')
  }
  await page.mouse.move(5,5)
+ await expect(art).toHaveAttribute('data-active','')
+ await page.locator('html').dispatchEvent('pointerout', { pointerType: 'mouse', relatedTarget: null })
  await expect(art).not.toHaveAttribute('data-active','')
 })
 test('触屏不显示放大镜',async({browser})=>{

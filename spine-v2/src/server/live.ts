@@ -3,7 +3,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
 import { requireUser, type AccountEnv } from './accounts'
 
-export const liveMetricVersion = 'pose-2d-v1' as const
+export const liveMetricVersion = 'pose-2d-v2' as const
 const exerciseEnum = z.enum(['squat', 'balance', 'general'])
 const sideEnum = z.enum(['left', 'right'])
 const jointEnum = z.enum(['knee', 'hip', 'elbow'])
@@ -110,7 +110,7 @@ live.post('/live/trainings', requireUser, bodyLimit({
   ).run()
   const row = await selectByRequest(db, userId, requestId)
   if (!row) return c.json({ success: false, message: '未找到本人来源报告' }, 404)
-  if (row.request_summary !== canonical || row.metric_version !== liveMetricVersion) {
+  if (row.request_summary !== canonical) {
     return c.json({ success: false, message: '此保存编号已使用，请勿把不同训练作为同一次提交' }, 409)
   }
   return c.json({ success: true, id: row.id, data: trainingData(row) }, row.id === id ? 201 : 200)

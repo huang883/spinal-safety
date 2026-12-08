@@ -76,7 +76,7 @@ export function ReportHistory() {
   useEffect(()=>{let active=true;setError('');setResult(undefined);api<{data:Report[],total:number}>('/assessments/history?offset='+20*page).then(v=>{if(active)setResult(v)},e=>{if(active)setError(message(e))});return()=>{active=false}},[page])
   return <section className="panel"><p className="eyebrow">检测档案</p><h1>历史报告</h1>
     {error&&<p role="alert">{error}</p>}{!result&&!error&&<p role="status">加载报告…</p>}
-    {result?.total===0&&<p>目前还没有报告。<a href="/assessments/new">开始第一次检测</a></p>}
+    {result?.total===0&&<div><p>目前还没有报告。完成一次体态检测后，报告会显示在这里。</p><div className="actions"><a href="/assessments/new">开始第一次检测</a></div></div>}
     {result&&<ul className="record-list">{result.data.map(r=><li key={r.id}><a href={'/reports/'+r.id}><strong>{r.overall_score} 分</strong> · {risk[r.risk_level]} · {date(r.created_at)}<small>记录 ID：{r.id}</small></a></li>)}</ul>}
     {result&&result.total>20&&<div className="actions"><button disabled={page===0} onClick={()=>setPage(p=>p-1)}>上一页</button><button disabled={(page+1)*20>=result.total} onClick={()=>setPage(p=>p+1)}>下一页</button></div>}
   </section>
@@ -113,8 +113,8 @@ export function ReportDetails({id}:{id:string}) {
     {report.assessment_kind==='import'&&<p className="muted">这次报告来自旧库。原记录时间：<code>{report.created_at}</code>。旧库未保存可复原的逐点坐标，无法从报告恢复。</p>}
     {items.length?<><h2>这次检测的结果</h2><ul className="record-list">{items.map((item,i)=><li key={i}><strong>{item.name}</strong> · {typeof item.description==='string'?item.description:''}<small>旧算法项目值：{new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2}).format(item.value)}{typeof item.angle!=='number'?'':' · 角度 '+item.angle+'°'}</small></li>)}</ul></>:null}
     <h2>历史报告指标</h2>
-    <p className="muted">沿用旧版报告映射；这类历史指标是旧版算法的估算值，不等同于标定后的测量。</p>
-    {fields.length?<dl>{fields.map(x=><div key={x.key} data-level={x.status}><dt>{x.label}</dt><dd>{x.value} {x.unit}</dd><small>{({good:'正常',warning:'需关注',danger:'异常'})[x.status]} · 旧版参考 {x.normal}</small></div>)}</dl>:<p>没有可用的历史指标。</p>}
+    <p className="muted">以下指标是算法估算值，不等同于标定后的测量结果。</p>
+    {fields.length?<dl>{fields.map(x=><div key={x.key} data-level={x.status}><dt>{x.label}</dt><dd>{x.value} {x.unit}</dd><small>{({good:'正常',warning:'需关注',danger:'异常'})[x.status]} · 参考范围 {x.normal}</small></div>)}</dl>:<p>没有可用的历史指标。</p>}
     {comparison.length>0&&<><h2>与近期最早记录对比</h2><ul className="record-list">{comparison.map(x=><li key={x.label}>{x.label}：{x.before} → {x.after} {x.unit}</li>)}</ul></>}
     <h2>体态建议</h2><ul className="suggestions">{suggestionLines(report.ai_suggestions).map((line,i)=><li key={i}>{line}</li>)}</ul>
     <div className="actions"><button type="button" onClick={forecast} disabled={predicting}>{predicting?'正在计算…':'查看四周预测'}</button><button type="button" className="secondary" onClick={offerShare}>分享报告摘要</button><a className="button secondary" href={'/coach?reportId='+encodeURIComponent(id)}>开始训练</a><a href="/reports">返回报告列表</a></div>

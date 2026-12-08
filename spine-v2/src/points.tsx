@@ -74,6 +74,6 @@ export function PointsPage(){
   {check?.canApply?<button disabled={!!busy} onClick={()=>void makeup('apply')}>申请 {check.targetMonth} 补测</button>:check&&<p>{check.reason??'当前不可申请'}</p>}
   {approved&&<><label>关联自己的检测报告<select value={report} onChange={e=>setReport(e.target.value)}><option value="">选择报告</option>{reports.map(r=><option key={r.id} value={r.id}>{local(r.created_at)} · {r.overall_score} 分 · {r.id.slice(0,8)}</option>)}</select></label>
     <button disabled={!!busy||!report} onClick={()=>void makeup('complete')}>确认完成补测</button></>}
-  {requests.length>0&&<ul className="record-list">{requests.map(r=><li key={r.id}>{r.targetMonth} · {r.assessmentId?'已完成':makeupLabels[r.status]??r.status}{r.rejectReason&&' · '+r.rejectReason}{r.assessmentId&&<a href={'/reports/'+r.assessmentId}>　查看报告</a>}</li>)}</ul>}
+  {requests.length>0&&<ul className="record-list">{requests.map(r=><li key={r.id}><p>{r.targetMonth} · {r.assessmentId?'已完成':makeupLabels[r.status]??r.status}{r.rejectReason&&' · '+r.rejectReason}</p>{r.assessmentId&&<div className="actions"><a href={'/reports/'+r.assessmentId}>查看报告</a></div>}</li>)}</ul>}
  </section></>
 }

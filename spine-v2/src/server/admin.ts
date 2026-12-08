@@ -154,7 +154,7 @@ admin.get('/admin/assessments/cleanup/preview',requireUser,allowedStaff,async c=
       COUNT(CASE WHEN (CASE WHEN ${cleanupHigh} THEN 0 ELSE 1 END)=1 AND ${cleanupEmpty} THEN 1 END) AS emptyDataCount
       FROM posture_assessments a WHERE ${cleanupEither}`)
   ])
-  return c.json({success:true,records:list.results,details:totals.results[0],limit:100,message:'仅预览旧版筛选条件；全零可能是有效结果，请逐条核对。'})
+  return c.json({success:true,records:list.results,details:totals.results[0],limit:100,message:'此操作只预览筛选结果，不修改数据。统计为零也可能是有效结果，请逐条核对。'})
 })
 admin.post('/admin/assessments/cleanup',requireUser,allowedStaff,allowedLocal,async c=>{
   const payload=z.object({ids:z.array(z.string().min(1).max(100)).min(1).max(100),confirm:z.literal('DELETE')}).safeParse(await c.req.json().catch(()=>null))

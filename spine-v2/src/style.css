@@ -339,8 +339,8 @@ dd, .forecast strong { display: block; font-size: 1.3rem; color: var(--accent); 
 /* Camera frames keep their original ratio, independent of the decorative art. */
 .capture-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.75rem; margin: 1rem 0; align-items: center; }
 .camera-box { position: relative; aspect-ratio: 4/3; background: #102c41; border-radius: 18px; overflow: hidden; }
-.camera-box video, .camera-box canvas, .camera-idle { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.camera-box canvas { pointer-events: none; }
+.camera-box video, .camera-box canvas, .camera-box .shoulder-overlay, .camera-idle { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.camera-box canvas, .camera-box .shoulder-overlay { pointer-events: none; }
 .camera-idle { display: grid; align-content: center; justify-items: center; gap: .8rem; color: #cbe2ed; background: radial-gradient(#20435a, #112d41); }
 .camera-idle svg { width: 2rem; height: 2rem; }
 .capture-actions h2 { margin-top: 0; }
@@ -430,3 +430,33 @@ dd, .forecast strong { display: block; font-size: 1.3rem; color: var(--accent); 
 @supports not ((mask: none) or (-webkit-mask: none)) {
   :is(.auth-card, .admin-login, .photo-panel)::after { display: none; }
 }
+
+/* Navigation keeps native links (including history and new-tab shortcuts) but
+   presents each destination as its own action, never as underlined prose. */
+a[href]:not(.button, .brand, .portal-link, nav a, .dashboard-links > a, .record-list li > a:only-child),
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid #accdd0;
+  border-radius: 13px;
+  padding: .5rem .9rem;
+  color: var(--accent);
+  background: #f6fdff;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.brand { padding: .28rem .65rem .28rem .3rem; text-align: left; color: var(--text); }
+.app-nav a, nav.actions a {
+  min-height: 44px;
+  border: 1px solid #accdd0;
+  background: #f6fdff;
+  text-align: center;
+}
+a[href]:not(.button, .brand, .portal-link, nav a, .dashboard-links > a, .record-list li > a:only-child):hover,
+.brand:hover { background: #fff; border-color: var(--accent); }
+.record-list li > a:only-child { text-decoration: none; }

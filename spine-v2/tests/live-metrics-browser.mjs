@@ -7,7 +7,7 @@ import { stripTypeScriptTypes } from 'node:module'
 import assert from 'node:assert/strict'
 const code=file=>stripTypeScriptTypes(readFileSync(new URL('../src/live/'+file,import.meta.url),'utf8')).replace('./metrics.ts','./metrics.js')
 const pages={
-  '/':['text/html','<video style="width:320px;height:240px" muted playsinline></video><canvas id="overlay"></canvas>'],
+  '/':['text/html','<video style="width:320px;height:240px" muted playsinline></video><canvas id="overlay"></canvas><svg id="shoulders" viewBox="0 0 1 1"><g data-shoulder="left" visibility="hidden"></g><g data-shoulder="right" visibility="hidden"></g></svg>'],
   '/camera.js':['text/javascript',code('camera.ts')],
   '/metrics.js':['text/javascript',code('metrics.ts')],
 }
@@ -60,8 +60,10 @@ try {
       return stream=source.captureStream(24)
     }})
     const video=document.querySelector('video'), canvas=document.querySelector('#overlay')
-    const status=[],frames=[]
-    const start=()=>openCamera(video,canvas,{onFrame:f=>frames.push(f),onStatus:(s,m)=>status.push([s,m])})
+    const status=[],frames=[],markerFrames=[]
+    const layer=document.querySelector('#shoulders')
+    const readMarkers=()=>[...layer.children].map(m=>m.getAttribute('visibility')==='hidden'?null:m.getAttribute('transform'))
+    const start=()=>openCamera(video,canvas,{onFrame:f=>{frames.push(f);markerFrames.push(readMarkers())},onStatus:(s,m)=>status.push([s,m])},layer)
     const pause=ms=>new Promise(r=>setTimeout(r,ms))
     const wait=async condition=>{const deadline=Date.now()+5000;while(!condition()){if(Date.now()>deadline)throw Error('synthetic video playback timed out');await pause(20)}}
     try{
@@ -76,6 +78,7 @@ try {
       live.stop()
       await wait(()=>tracker[0].instance.closed)
       const stopsTrack=firstTrack.readyState==='ended'&&video.srcObject===null
+      const markersCleared=readMarkers().every(m=>m===null)
       const noLateFrame=frames.length===delivered
       const restart=start()
       await restart.ready
@@ -94,7 +97,7 @@ try {
       await late.ready
       const latePermissionStopped=stream.getVideoTracks()[0].readyState==='ended'&&video.srcObject===null&&tracker.length===2
       return {requestsBeforeOptIn,sizes,times,values,stopsTrack,noLateFrame,latePermissionStopped,denial,
-        asset:tracker[0].asset,statuses:status.map(([s])=>s),separateModels:tracker[0].instance!==tracker[1].instance}
+        markerFrames,markersCleared,markerViewBox:layer.getAttribute('viewBox'),asset:tracker[0].asset,statuses:status.map(([s])=>s),separateModels:tracker[0].instance!==tracker[1].instance}
     } finally {clearInterval(pump)}
   })
   assert.equal(outcome.requestsBeforeOptIn,0)
@@ -103,6 +106,9 @@ try {
   assert.ok(outcome.values[0]>179.99)
   assert.equal(outcome.values[1],null)
   assert.ok(outcome.values[2]>179.99)
+  assert.equal(outcome.markerViewBox,'0 0 160 120')
+  assert.deepEqual(outcome.markerFrames.slice(0,3),[['translate(56 24)','translate(104 24)'],[null,null],['translate(56 24)','translate(104 24)']])
+  assert.ok(outcome.markersCleared)
   assert.ok(outcome.stopsTrack&&outcome.noLateFrame&&outcome.latePermissionStopped&&outcome.separateModels)
   assert.deepEqual(outcome.denial,['error','摄像头权限未开启。允许此网站使用摄像头后重试。'])
   assert.equal(outcome.asset,'/vendor/mediapipe-pose/pose.js')

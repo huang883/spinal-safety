@@ -50,6 +50,7 @@ export function LiveCameraPage(){
  const [marked,setMarked]=useState<number|null>(null),[segments,setSegments]=useState<PoseFrame[][]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const feed=useRef<PoseFrame[]>([]),fresh=useRef(0),last=useRef<PoseFrame|null>(null),uiTick=useRef(0), request=useRef('')
  const video=useRef<HTMLVideoElement>(null),canvas=useRef<HTMLCanvasElement>(null)
+ const shoulders=useRef<SVGSVGElement>(null)
  const session=useRef<ReturnType<typeof openCamera>|null>(null)
  function end(){
   const handle=session.current
@@ -104,7 +105,7 @@ export function LiveCameraPage(){
     if(status==='error'){end();setError(detail??'摄像头识别失败，请重试。');return}
     setCameraStatus(detail??({opening:'正在请求摄像头权限…','loading-model':'正在加载视频姿态模型…','waiting-pose':'等待有效姿态','active':'正在采集有效姿态','stopped':'摄像头已停止'})[status])
    }
-  })
+  },shoulders.current)
   session.current=handle
   void handle.ready.catch(e=>{if(session.current===handle){end();setError(message(e))}})
  }
@@ -164,11 +165,17 @@ export function LiveCameraPage(){
     <div className="camera-box">
       <video ref={video} playsInline autoPlay muted aria-label="实时摄像头预览"/>
       <canvas ref={canvas} aria-hidden="true"/>
+      <svg ref={shoulders} className="shoulder-overlay" viewBox="0 0 1 1" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        {(['left','right'] as const).map(side=><g key={side} data-shoulder={side} visibility="hidden">
+          <circle r="8" fill="#e62353" stroke="#271224" strokeWidth="1.5"/>
+          <path d="M-4.5 0H4.5 M0 -4.5V4.5" stroke="white" strokeWidth="1.5" strokeLinecap="round"/>
+        </g>)}
+      </svg>
       {!running&&<div className="camera-idle" role="status"><Video aria-hidden="true"/>{cameraStatus}</div>}
     </div>
     <section className="capture-actions">
       <h2>前后测对比</h2>
-      {running&&<p role="status">{cameraStatus}</p>}
+      {running&&<><p role="status">{cameraStatus}</p><p className="muted">红色十字中心为模型估计的肩点；看不清的肩点不标记。</p></>}
       {error&&<p role="alert">{error}</p>}
       <div className="actions"><button disabled={running||busy} onClick={start}>{before||after?'重新采集并清空前后测':'开启摄像头'}</button><button disabled={!running} className="secondary" onClick={end}>停止摄像头</button></div>
       <p className="current-angle">{metricTitle(side,joint)} · {derived?.angles[selected]==null?'暂不可测':format(derived.angles[selected]!)+'°'}</p>
@@ -230,13 +237,13 @@ export function LiveRecordsPage({id}:{id?:string}){
    <p>记录 ID：<code>{record.id}</code></p><p>{exerciseLabels[record.exercise]} · {localDate(record.createdAt)} · 指标版本 {record.metricVersion}</p>
    <p>{metricTitle(record.side,record.joint)}：前测 {format(record.before.value)}°，后测 {format(record.after.value)}°，相差 {signed(record.delta)}°。</p>
    <p>{record.sampleCount} 个有效样本 · 采集跨度 {format(record.totalMs/1000)} 秒 · 有效观测 {format(record.observedMs/1000)} 秒</p>
-   {record.reportId&&<p><a href={'/reports/'+record.reportId}>来源报告</a></p>}
+   {record.reportId&&<div className="actions"><a href={'/reports/'+record.reportId}>查看来源报告</a></div>}
    {record.balance&&<p>双髋中点：最远 {record.balance.maxDisplacement.toFixed(4)}，轨迹长度 {record.balance.pathLength.toFixed(4)}（画面归一化，不是实际位移）。{record.balanceCondition&&'练习条件：'+sideLabel[record.balanceCondition.support]+'支撑、'+(record.balanceCondition.vision==='open'?'睁眼':'闭眼')+'，由本人选择。'}</p>}
    {record.repetitions?.length ? <ul>{record.repetitions.map((r,i)=><li key={i}>第 {i+1} 段（手动标记）：活动范围 {format(r.max-r.min)}°</li>)}</ul>:null}
    <h2>相对历史记录的反馈</h2>
    {rows&&rows.length===0&&<p>没有可比历史，这是当前指标的首次记录。</p>}
    {!!rows?.length&&<label>选择本人记录作为参照<select value={reference} onChange={e=>setReference(e.target.value)}><option value="">选择参照记录</option>{rows.map(r=><option key={r.id} value={r.id}>{localDate(r.createdAt)} · {format(r.after.value)}° · {r.id.slice(0,8)}</option>)}</select></label>}
-   {selected&&<p>{metricTitle(record.side,record.joint)}后测，相比 {localDate(selected.createdAt)} 的<a href={'/coach/realtime/records/'+selected.id}>参照记录</a>，变化 {signed(record.after.value-selected.after.value)}°。这是本人历史对比，不判断动作是否达标。</p>}
+   {selected&&<><p>{metricTitle(record.side,record.joint)}后测相比 {localDate(selected.createdAt)} 的参照记录变化 {signed(record.after.value-selected.after.value)}°。本对比仅展示个人历史变化，不判断动作是否达标。</p><div className="actions"><a href={'/coach/realtime/records/'+selected.id}>查看参照记录</a></div></>}
    <h2>再练习趋势</h2><p>只比较同一练习、侧别、关节和指标版本的本人后测角度。</p>
    {trend.length>1&&<Spark values={trend.map(r=>r.after.value)} label="本人历次后测角度"/>}
    <ol>{trend.map(r=><li key={r.id}><a href={'/coach/realtime/records/'+r.id}>{localDate(r.createdAt)}：{format(r.after.value)}°</a></li>)}</ol>
